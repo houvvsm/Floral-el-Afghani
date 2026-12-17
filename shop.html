@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Boutique — Floral El Afghani | Parfums &amp; Diffuseurs</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main>
+    <section class="page-banner">
+      <div class="wrap">
+        <div class="eyebrow" id="shopEyebrow">La Boutique</div>
+        <h1 id="shopHeading">Collection Complète</h1>
+        <p id="shopSub">Extraits 30 ml à 100,00 MAD et diffuseurs d'ambiance à 49,00 MAD. Expédition 24h/7j depuis Casablanca.</p>
+      </div>
+    </section>
+
+    <section class="wrap shop-shell">
+      <aside class="filter-rail">
+        <div class="filter-group">
+          <h3 class="filter-group-title" id="fCatTitle">Catégories</h3>
+          <div class="filter-list">
+            <button type="button" class="filter-opt active" data-cat="all"><span>Tout voir</span><span>12</span></button>
+            <button type="button" class="filter-opt" data-cat="homme"><span>Parfums Homme</span><span>4</span></button>
+            <button type="button" class="filter-opt" data-cat="femme"><span>Parfums Femme</span><span>4</span></button>
+            <button type="button" class="filter-opt" data-cat="diffuseur"><span>Diffuseurs</span><span>4</span></button>
+          </div>
+        </div>
+
+        <div class="filter-group" id="subGroup" hidden>
+          <h3 class="filter-group-title" id="fSubTitle">Espace Diffuseur</h3>
+          <div class="filter-list">
+            <button type="button" class="filter-opt active" data-sub="all"><span>Tous</span></button>
+            <button type="button" class="filter-opt" data-sub="voiture"><span>Voiture</span></button>
+            <button type="button" class="filter-opt" data-sub="bureau"><span>Bureau</span></button>
+            <button type="button" class="filter-opt" data-sub="maison"><span>Maison</span></button>
+          </div>
+        </div>
+      </aside>
+
+      <div>
+        <div class="shop-topbar">
+          <span id="resultCount" style="font-size:0.76rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--ink-dim);">12 CRÉATIONS</span>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <input type="search" id="shopSearch" class="arch-input" placeholder="Rechercher..." />
+            <select id="shopSort" class="arch-input">
+              <option value="featured">Sélection Maison</option>
+              <option value="price-asc">Prix croissant</option>
+              <option value="price-desc">Prix décroissant</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="shop-grid-3" id="shopGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="data.js"></script>
+  <script src="shared.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const shopState = {
+      cat: params.get("cat") || "all",
+      sub: "all",
+      search: "",
+      sort: "featured"
+    };
+
+    const grid = document.getElementById("shopGrid");
+    const subGroup = document.getElementById("subGroup");
+    const resultCount = document.getElementById("resultCount");
+
+    function renderShop() {
+      const lang = window.FEA.lang;
+      document.getElementById("shopEyebrow").textContent = lang === "fr" ? "La Boutique" : "The Boutique";
+      document.getElementById("shopHeading").textContent = lang === "fr" ? "Collection Complète" : "Full Collection";
+      document.getElementById("shopSub").textContent = lang === "fr"
+        ? "Extraits 30 ml à 100,00 MAD et diffuseurs d'ambiance à 49,00 MAD. Expédition 24h/7j depuis Casablanca."
+        : "30 ml extraits at 100.00 MAD and ambient diffusers at 49.00 MAD. 24/7 dispatch from Casablanca.";
+
+      subGroup.hidden = shopState.cat !== "diffuseur";
+
+      document.querySelectorAll("[data-cat]").forEach((b) => b.classList.toggle("active", b.dataset.cat === shopState.cat));
+      document.querySelectorAll("[data-sub]").forEach((b) => b.classList.toggle("active", b.dataset.sub === shopState.sub));
+
+      let list = window.FEA_PRODUCTS.filter((p) => {
+        if (shopState.cat !== "all" && p.category !== shopState.cat) return false;
+        if (shopState.cat === "diffuseur" && shopState.sub !== "all" && p.subCategory !== shopState.sub) return false;
+        if (shopState.search.trim()) {
+          const q = shopState.search.toLowerCase();
+          const hay = `${p.name} ${p.chord[lang]} ${p.notes.top[lang]}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (shopState.sort === "price-asc") list.sort((a, b) => a.price - b.price);
+      if (shopState.sort === "price-desc") list.sort((a, b) => b.price - a.price);
+
+      resultCount.textContent = `${list.length} ${lang === "fr" ? "CRÉATIONS" : "CREATIONS"}`;
+      grid.innerHTML = list.length
+        ? list.map(window.FEA.renderProductCard).join("")
+        : `<p style="grid-column:1/-1; color:var(--ink-dim); padding:40px 0;">${lang === "fr" ? "Aucune création trouvée." : "No creations found."}</p>`;
+      window.FEA.observeReveals();
+    }
+
+    document.querySelectorAll("[data-cat]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        shopState.cat = btn.dataset.cat;
+        if (shopState.cat !== "diffuseur") shopState.sub = "all";
+        renderShop();
+      });
+    });
+
+    document.querySelectorAll("[data-sub]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        shopState.sub = btn.dataset.sub;
+        renderShop();
+      });
+    });
+
+    document.getElementById("shopSearch").addEventListener("input", (e) => {
+      shopState.search = e.target.value;
+      renderShop();
+    });
+
+    document.getElementById("shopSort").addEventListener("change", (e) => {
+      shopState.sort = e.target.value;
+      renderShop();
+    });
+
+    renderShop();
+    window.FEA.onLangChange(renderShop);
+  </script>
+</body>
+</html>

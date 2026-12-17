@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La Maison — Floral El Afghani | Maarif, Casablanca</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main>
+    <section class="page-banner">
+      <div class="wrap">
+        <div class="eyebrow" id="mEye">Maarif · Casablanca</div>
+        <h1 id="mTitle">L'Art du Parfum selon El Afghani</h1>
+        <p id="mSub">Une maison casablancaise dédiée aux sillages durables et aux atmosphères d'exception.</p>
+      </div>
+    </section>
+
+    <section class="manifesto-section">
+      <div class="manifesto-media reveal">
+        <img src="assets/atelier-ingredients.jpg" alt="Matières premières Floral El Afghani" />
+      </div>
+      <div class="manifesto-content reveal">
+        <div class="eyebrow" id="mStoryEye">Savoir-Faire</div>
+        <blockquote class="manifesto-quote" data-i18n="manifesto_quote">
+          « Le parfum est la trace avouée d'une passion. »
+        </blockquote>
+        <p class="manifesto-copy" id="mStoryCopy">
+          Installée au cœur de Maarif à Casablanca, Floral El Afghani privilégie des flacons 30 ml pratiques et concentrés, pensés pour vous accompagner du matin jusqu'au soir, ainsi qu'une gamme de diffuseurs dédiés à la maison, au bureau et à l'automobile.
+        </p>
+        <div><a href="shop.html" class="btn-arch" id="mStoryCta">Visiter la Boutique</a></div>
+      </div>
+    </section>
+
+    <section class="section-pad">
+      <div class="wrap">
+        <div class="section-header-split">
+          <div>
+            <div class="eyebrow" id="engEye">Nos Engagements</div>
+            <h2 class="serif-lg" style="margin-top:10px;" id="engTitle">Service &amp; Exigence</h2>
+          </div>
+          <a href="contact.html" class="link-underline" id="engLink">Contacter la Conciergerie →</a>
+        </div>
+
+        <div class="triptych" style="border:1px solid var(--line-subtle);">
+          <div style="padding:38px 30px; border-right:1px solid var(--line-subtle);">
+            <div class="eyebrow">01</div>
+            <h3 class="serif-lg" style="font-size:1.8rem; margin:12px 0 10px;" id="e1T">Livraison 24h / 7j</h3>
+            <p style="color:var(--ink-soft); margin:0;" id="e1D">Livraison rapide à Casablanca et expédition suivie partout au Maroc.</p>
+          </div>
+          <div style="padding:38px 30px; border-right:1px solid var(--line-subtle);">
+            <div class="eyebrow">02</div>
+            <h3 class="serif-lg" style="font-size:1.8rem; margin:12px 0 10px;" id="e2T">Retours &amp; Échanges</h3>
+            <p style="color:var(--ink-soft); margin:0;" id="e2D">Échange facilité sous conditions si le flacon demeure scellé dans son écrin d'origine.</p>
+          </div>
+          <div style="padding:38px 30px;">
+            <div class="eyebrow">03</div>
+            <h3 class="serif-lg" style="font-size:1.8rem; margin:12px 0 10px;" id="e3T">Assistance 24h/24 · 7j/7</h3>
+            <p style="color:var(--ink-soft); margin:0;" id="e3D">Conseil personnalisé par téléphone et WhatsApp au +212 701 13 13 04.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="data.js"></script>
+  <script src="shared.js"></script>
+  <script>
+    function renderMaisonLang(lang) {
+      document.getElementById("mTitle").textContent = lang === "fr" ? "L'Art du Parfum selon El Afghani" : "The Art of Fragrance by El Afghani";
+      document.getElementById("mSub").textContent = lang === "fr"
+        ? "Une maison casablancaise dédiée aux sillages durables et aux atmosphères d'exception."
+        : "A Casablanca perfume house dedicated to enduring sillage and refined atmospheres.";
+      document.getElementById("mStoryCta").textContent = lang === "fr" ? "Visiter la Boutique" : "Visit the Boutique";
+      document.getElementById("engEye").textContent = lang === "fr" ? "Nos Engagements" : "Our Commitments";
+      document.getElementById("engTitle").textContent = lang === "fr" ? "Service & Exigence" : "Service & Craft";
+      document.getElementById("e1T").textContent = lang === "fr" ? "Livraison 24h / 7j" : "24/7 Delivery";
+      document.getElementById("e2T").textContent = lang === "fr" ? "Retours & Échanges" : "Returns & Exchanges";
+      document.getElementById("e3T").textContent = lang === "fr" ? "Assistance 24h/24 · 7j/7" : "24/7 Client Care";
+    }
+    renderMaisonLang(window.FEA.lang);
+    window.FEA.observeReveals();
+    window.FEA.onLangChange(renderMaisonLang);
+  </script>
+</body>
+</html>

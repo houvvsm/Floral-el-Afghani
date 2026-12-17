@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact — Floral El Afghani | Maarif, Casablanca</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main>
+    <section class="page-banner">
+      <div class="wrap">
+        <div class="eyebrow" id="ctEye">Conciergerie</div>
+        <h1 id="ctTitle">Boutique Maarif &amp; Contact Direct</h1>
+        <p id="ctSub">Conseil olfactif, commandes personnalisées ou retrait en boutique à Casablanca.</p>
+      </div>
+    </section>
+
+    <section class="wrap pdp-grid">
+      <div style="border:1px solid var(--line-subtle); background:var(--bg-surface); padding:34px;">
+        <div class="eyebrow" id="ctInfoEye">Coordonnées</div>
+        <h2 class="serif-lg" style="font-size:2.1rem; margin:12px 0 24px;" id="ctInfoTitle">Floral El Afghani Casablanca</h2>
+
+        <div class="pyramid-table" style="margin:0;">
+          <div class="pyramid-row">
+            <small id="lblAddr">Adresse</small>
+            <span>Maarif — Casablanca, Maroc</span>
+          </div>
+          <div class="pyramid-row">
+            <small id="lblTel">Téléphone / WhatsApp</small>
+            <a href="tel:+212701131304" style="color:var(--gold-bright);">+212 701 13 13 04</a>
+          </div>
+          <div class="pyramid-row">
+            <small>Email</small>
+            <a href="mailto:contact@parfumierelafghani.com" style="color:var(--gold-bright);">contact@parfumierelafghani.com</a>
+          </div>
+          <div class="pyramid-row">
+            <small id="lblHours">Assistance</small>
+            <span>24h/24 · 7j/7</span>
+          </div>
+        </div>
+      </div>
+
+      <form id="contactForm" style="border:1px solid var(--line-subtle); background:var(--bg-surface); padding:34px; display:grid; gap:16px;">
+        <div class="eyebrow" id="ctFormEye">Écrire à la Maison</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+          <div>
+            <label style="display:block; font-size:0.7rem; letter-spacing:0.16em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:6px;" id="fName">Nom complet</label>
+            <input class="arch-input" style="width:100%;" required />
+          </div>
+          <div>
+            <label style="display:block; font-size:0.7rem; letter-spacing:0.16em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:6px;" id="fPhone">Téléphone</label>
+            <input class="arch-input" style="width:100%;" type="tel" required />
+          </div>
+        </div>
+        <div>
+          <label style="display:block; font-size:0.7rem; letter-spacing:0.16em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:6px;">Email</label>
+          <input class="arch-input" style="width:100%;" type="email" required />
+        </div>
+        <div>
+          <label style="display:block; font-size:0.7rem; letter-spacing:0.16em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:6px;" id="fMsg">Message</label>
+          <textarea class="arch-input" style="width:100%;" rows="5" required></textarea>
+        </div>
+        <div>
+          <button type="submit" class="btn-arch" id="fSubmit">Envoyer</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="data.js"></script>
+  <script src="shared.js"></script>
+  <script>
+    function renderContactLang(lang) {
+      document.getElementById("ctEye").textContent = lang === "fr" ? "Conciergerie" : "Concierge";
+      document.getElementById("ctTitle").textContent = lang === "fr" ? "Boutique Maarif & Contact Direct" : "Maarif Boutique & Direct Contact";
+      document.getElementById("ctSub").textContent = lang === "fr"
+        ? "Conseil olfactif, commandes personnalisées ou retrait en boutique à Casablanca."
+        : "Olfactory guidance, custom orders, or boutique pickup in Casablanca.";
+      document.getElementById("fName").textContent = lang === "fr" ? "Nom complet" : "Full Name";
+      document.getElementById("fPhone").textContent = lang === "fr" ? "Téléphone" : "Phone";
+      document.getElementById("fSubmit").textContent = lang === "fr" ? "Envoyer" : "Send Message";
+    }
+    document.getElementById("contactForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      e.target.reset();
+      window.FEA.showToast(window.FEA.lang === "fr" ? "Message envoyé à la boutique" : "Message sent to boutique");
+    });
+    renderContactLang(window.FEA.lang);
+    window.FEA.onLangChange(renderContactLang);
+  </script>
+</body>
+</html>
