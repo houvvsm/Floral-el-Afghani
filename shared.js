@@ -36,27 +36,26 @@
     if (!host) return;
     host.innerHTML = `
       <div class="top-strip">
-        <div class="wrap top-strip-inner">
-          <span data-i18n="strip_left">${t("strip_left")}</span>
+        <div class="wrap top-strip-inner" style="justify-content:flex-end;">
           <div class="lang-switch" role="group" aria-label="Language">
             <button type="button" class="lang-btn ${state.lang === "fr" ? "active" : ""}" data-lang="fr">FR</button>
             <button type="button" class="lang-btn ${state.lang === "en" ? "active" : ""}" data-lang="en">EN</button>
           </div>
         </div>
       </div>
-      <header class="site-header">
+      <header class="site-header" id="siteHeader">
         <div class="wrap header-inner">
-          <nav class="nav-left" id="mobileNav" aria-label="Navigation">
+          <a href="index.html" class="brand-left" aria-label="Floral El Afghani">
+            <img src="assets/logo.png" alt="Floral El Afghani" />
+          </a>
+
+          <nav class="nav-center" id="mobileNav" aria-label="Navigation">
             <a href="index.html" class="nav-link ${isActive("index.html")}" data-i18n="nav_home">${t("nav_home")}</a>
             <a href="shop.html" class="nav-link ${isActive("shop.html")}" data-i18n="nav_shop">${t("nav_shop")}</a>
             <a href="collections.html" class="nav-link ${isActive("collections.html")}" data-i18n="nav_collections">${t("nav_collections")}</a>
             <a href="maison.html" class="nav-link ${isActive("maison.html")}" data-i18n="nav_maison">${t("nav_maison")}</a>
             <a href="contact.html" class="nav-link ${isActive("contact.html")}" data-i18n="nav_contact">${t("nav_contact")}</a>
           </nav>
-
-          <a href="index.html" class="brand-center" aria-label="Floral El Afghani">
-            <img src="assets/logo.png" alt="Floral El Afghani" />
-          </a>
 
           <div class="nav-right">
             <button type="button" class="mobile-toggle" id="mobileMenuBtn">Menu</button>
@@ -419,6 +418,14 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") closeOverlays();
   });
+
+  // Shrink navbar to ~60% on scroll
+  function handleScroll() {
+    const header = document.getElementById("siteHeader");
+    if (header) header.classList.toggle("scrolled", window.scrollY > 40);
+  }
+  window.addEventListener("scroll", handleScroll, { passive: true });
+  handleScroll();
 
   window.FEA = {
     get lang() {
