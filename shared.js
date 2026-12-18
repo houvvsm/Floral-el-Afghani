@@ -172,6 +172,7 @@
     countEl.textContent = qtyTotal;
 
     const subtotal = state.cart.reduce((s, i) => {
+      if (i.customPrice) return s + i.customPrice * i.qty;
       const p = PRODUCTS.find((x) => x.id === i.id);
       return s + (p ? p.price * i.qty : 0);
     }, 0);
@@ -185,23 +186,28 @@
     itemsEl.innerHTML = state.cart
       .map((item) => {
         const p = PRODUCTS.find((x) => x.id === item.id);
-        if (!p) return "";
+        const title = item.customTitle || (p ? p.name : "");
+        const sub = item.customSub || (p ? p.format : "");
+        const img = item.customImg || (p ? p.image : "assets/hero-perfume.jpg");
+        const unitPrice = item.customPrice || (p ? p.price : 0);
+        const href = item.customPrice ? "index.html#coffret" : `product.html?id=${item.id}`;
+        if (!title) return "";
         return `
           <div class="bag-item">
-            <img src="${p.image}" alt="${p.name}" />
+            <img src="${img}" alt="${title}" />
             <div>
               <div style="display:flex; justify-content:space-between; gap:8px;">
-                <a href="product.html?id=${p.id}" style="font-family:var(--font-display); font-size:1.2rem;">${p.name}</a>
-                <strong style="color:var(--gold-bright); font-size:0.88rem;">${formatMAD(p.price * item.qty)}</strong>
+                <a href="${href}" style="font-family:var(--font-display); font-size:1.2rem;">${title}</a>
+                <strong style="color:var(--gold-bright); font-size:0.88rem;">${formatMAD(unitPrice * item.qty)}</strong>
               </div>
-              <div style="font-size:0.72rem; color:var(--ink-dim); margin:2px 0 10px;">${p.format}</div>
+              <div style="font-size:0.72rem; color:var(--ink-dim); margin:2px 0 10px;">${sub}</div>
               <div style="display:flex; justify-content:space-between; align-items:center;">
                 <div class="qty-inline">
-                  <button type="button" data-bag-minus="${p.id}">−</button>
+                  <button type="button" data-bag-minus="${item.id}">−</button>
                   <span>${item.qty}</span>
-                  <button type="button" data-bag-plus="${p.id}">+</button>
+                  <button type="button" data-bag-plus="${item.id}">+</button>
                 </div>
-                <button type="button" data-bag-remove="${p.id}" style="background:none; border:none; color:var(--ink-dim); font-size:0.72rem; cursor:pointer; text-transform:uppercase; letter-spacing:0.12em;">${t("remove")}</button>
+                <button type="button" data-bag-remove="${item.id}" style="background:none; border:none; color:var(--ink-dim); font-size:0.72rem; cursor:pointer; text-transform:uppercase; letter-spacing:0.12em;">${t("remove")}</button>
               </div>
             </div>
           </div>
@@ -213,12 +219,28 @@
   function addToCart(id, qty = 1) {
     const p = PRODUCTS.find((x) => x.id === id);
     if (!p) return;
-    const hit = state.cart.find((i) => i.id === id);
+    const hit = state.cart.find((i) => i.id === id && !i.customPrice);
     if (hit) hit.qty += qty;
     else state.cart.push({ id, qty });
     saveCart();
     renderBag();
     showToast(`${p.name} · ${t("toast_added")}`);
+  }
+
+  function addCustomPack(title, sub, price, img) {
+    const id = `pack-${Date.now()}`;
+    state.cart.push({
+      id,
+      qty: 1,
+      customTitle: title,
+      customSub: sub,
+      customPrice: price,
+      customImg: img || "assets/hero-perfume.jpg"
+    });
+    saveCart();
+    renderBag();
+    openBag();
+    showToast(`${title} · ${t("toast_added")}`);
   }
 
   function closeOverlays() {
@@ -241,6 +263,7 @@
     closeOverlays();
     const body = document.getElementById("feaCheckoutBody");
     const subtotal = state.cart.reduce((s, i) => {
+      if (i.customPrice) return s + i.customPrice * i.qty;
       const p = PRODUCTS.find((x) => x.id === i.id);
       return s + (p ? p.price * i.qty : 0);
     }, 0);
@@ -434,6 +457,7 @@
     t,
     formatMAD,
     addToCart,
+    addCustomPack,
     openBag,
     showToast,
     renderProductCard,

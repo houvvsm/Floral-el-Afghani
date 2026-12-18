@@ -1221,12 +1221,200 @@ textarea {
   transform: translateY(0);
 }
 
+/* ---------- Coffret Sur-Mesure (Pack Builder) ---------- */
+.coffret-section {
+  background: var(--bg-obsidian);
+  border-top: 1px solid var(--line-subtle);
+  border-bottom: 1px solid var(--line-subtle);
+}
+
+.coffret-layout {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 40px;
+  align-items: start;
+}
+
+.coffret-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.pack-pick-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--line-subtle);
+  cursor: pointer;
+  text-align: left;
+  transition: var(--t-fast);
+}
+
+.pack-pick-card:hover {
+  border-color: var(--gold);
+}
+
+.pack-pick-card img {
+  width: 54px;
+  height: 64px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.pack-pick-card strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 500;
+}
+
+.pack-pick-card small {
+  font-size: 0.72rem;
+  color: var(--ink-dim);
+}
+
+.coffret-tray {
+  background: var(--bg-void);
+  border: 1px solid var(--line-strong);
+  padding: 28px;
+  position: sticky;
+  top: 90px;
+}
+
+.tray-slots {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0 24px;
+}
+
+.tray-slot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px dashed var(--line-strong);
+  background: var(--bg-surface);
+  min-height: 58px;
+}
+
+.tray-slot.filled {
+  border-style: solid;
+  border-color: var(--gold);
+}
+
+.tray-slot-num {
+  font-size: 0.66rem;
+  letter-spacing: 0.2em;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+
+/* ---------- 60-Second Olfactory Quiz ---------- */
+.quiz-box {
+  border: 1px solid var(--line-strong);
+  background: var(--bg-surface);
+  padding: 48px 5vw;
+}
+
+.quiz-progress {
+  height: 2px;
+  background: var(--bg-elevated);
+  margin: 20px 0 32px;
+}
+
+.quiz-progress-fill {
+  height: 100%;
+  background: var(--gold);
+  transition: width 0.4s var(--ease-luxury);
+}
+
+.quiz-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.quiz-opt {
+  padding: 26px 22px;
+  background: var(--bg-obsidian);
+  border: 1px solid var(--line-subtle);
+  text-align: left;
+  cursor: pointer;
+  transition: var(--t-fast);
+}
+
+.quiz-opt:hover {
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+
+.quiz-opt small {
+  display: block;
+  font-size: 0.66rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+
+.quiz-opt strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.quiz-opt span {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+
+.quiz-result-grid {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 32px;
+  align-items: center;
+}
+
+/* ---------- Le Cercle (VIP Club) ---------- */
+.club-band {
+  border-top: 1px solid var(--line-subtle);
+  background: var(--bg-void);
+  padding: 72px 0;
+}
+
+.club-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.club-form {
+  display: flex;
+  gap: 0;
+  width: min(460px, 100%);
+}
+
+.club-form input {
+  flex: 1;
+  min-width: 0;
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 1080px) {
   .editorial-hero,
   .manifesto-section,
   .pdp-grid,
-  .shop-shell {
+  .shop-shell,
+  .coffret-layout {
     grid-template-columns: 1fr;
   }
   .hero-left,
@@ -1284,7 +1472,10 @@ textarea {
   }
   .boutique-grid,
   .shop-grid-3,
-  .footer-grid {
+  .footer-grid,
+  .coffret-picker-grid,
+  .quiz-options,
+  .quiz-result-grid {
     grid-template-columns: 1fr;
   }
 }
