@@ -276,24 +276,46 @@ textarea {
   cursor: pointer;
 }
 
+@property --gold-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
 /* 60% Scroll-Shrink & Follow State */
 .site-header.scrolled {
   top: 12px;
   max-width: min(760px, 92vw);
   border-radius: 999px;
-  border: 1.5px solid var(--gold);
-  animation: goldRingPulse 2.8s ease-in-out infinite;
+  border-color: rgba(223, 186, 98, 0.2);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
 }
 
-@keyframes goldRingPulse {
-  0%,
-  100% {
-    border-color: rgba(223, 186, 98, 0.3);
-    box-shadow: 0 0 0 1px rgba(223, 186, 98, 0.15), 0 0 10px rgba(223, 186, 98, 0.15), 0 14px 36px rgba(0, 0, 0, 0.55);
-  }
-  50% {
-    border-color: #f2d27a;
-    box-shadow: 0 0 0 4px rgba(223, 186, 98, 0.45), 0 0 36px rgba(242, 210, 122, 0.75), 0 14px 36px rgba(0, 0, 0, 0.55);
+.site-header.scrolled::before {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: 999px;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--gold-angle),
+    transparent 0deg,
+    transparent 260deg,
+    rgba(223, 186, 98, 0.4) 300deg,
+    #f2d27a 335deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: goldBorderTravel 4s linear infinite;
+}
+
+@keyframes goldBorderTravel {
+  to {
+    --gold-angle: 360deg;
   }
 }
 
