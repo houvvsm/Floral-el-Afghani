@@ -282,7 +282,17 @@ textarea {
   max-width: min(760px, 92vw);
   border-radius: 999px;
   border: 1.5px solid var(--gold);
-  box-shadow: 0 0 0 3px rgba(223, 186, 98, 0.22), 0 0 24px rgba(223, 186, 98, 0.25), 0 14px 36px rgba(0, 0, 0, 0.55);
+  animation: goldRingPulse 2.8s ease-in-out infinite;
+}
+
+@keyframes goldRingPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px rgba(223, 186, 98, 0.14), 0 0 12px rgba(223, 186, 98, 0.15), 0 14px 36px rgba(0, 0, 0, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(223, 186, 98, 0.38), 0 0 32px rgba(223, 186, 98, 0.48), 0 14px 36px rgba(0, 0, 0, 0.55);
+  }
 }
 
 .site-header.scrolled .header-inner {
