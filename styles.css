@@ -266,9 +266,21 @@ textarea {
   cursor: pointer;
 }
 
-/* 60% Scroll-Shrink State */
+/* 60% Scroll-Shrink & Follow State */
+.site-header.scrolled {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(760px, 92vw);
+  border-radius: 999px;
+  border: 1px solid var(--border-gold);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+}
+
 .site-header.scrolled .header-inner {
-  padding: 7px 0;
+  width: 100%;
+  padding: 6px 22px;
 }
 
 .site-header.scrolled .brand-left img {
@@ -345,18 +357,33 @@ textarea {
   object-fit: cover;
 }
 
-/* ---------- White Trust Strip ---------- */
+/* ---------- White Trust Strip (Continuous Marquee) ---------- */
 .trust-strip-light {
   background: var(--bg-light);
   color: var(--ink-dark);
   border-bottom: 1px solid var(--border-light);
-  padding: 22px 0;
+  padding: 18px 0;
+  overflow: hidden;
 }
 
-.trust-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 20px;
+.trust-marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 56px;
+  animation: trustMarquee 26s linear infinite;
+}
+
+.trust-strip-light:hover .trust-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes trustMarquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 .trust-item {
