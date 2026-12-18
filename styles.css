@@ -281,8 +281,8 @@ textarea {
   top: 12px;
   max-width: min(760px, 92vw);
   border-radius: 999px;
-  border-color: var(--border-gold);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  border: 1.5px solid var(--gold);
+  box-shadow: 0 0 0 3px rgba(223, 186, 98, 0.22), 0 0 24px rgba(223, 186, 98, 0.25), 0 14px 36px rgba(0, 0, 0, 0.55);
 }
 
 .site-header.scrolled .header-inner {
