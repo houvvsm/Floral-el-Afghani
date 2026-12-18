@@ -42,6 +42,7 @@ html {
 
 body {
   margin: 0;
+  padding-top: 76px;
   background: var(--bg-dark);
   color: var(--ink-white);
   font-family: var(--font-sans);
@@ -187,13 +188,22 @@ textarea {
 }
 
 .site-header {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  max-width: 100%;
   z-index: 50;
   background: rgba(11, 11, 13, 0.92);
   backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--border-dark);
-  transition: var(--t-fast);
+  border: 1px solid transparent;
+  border-bottom-color: var(--border-dark);
+  transition: top 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    max-width 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    border-radius 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .header-inner {
@@ -268,13 +278,10 @@ textarea {
 
 /* 60% Scroll-Shrink & Follow State */
 .site-header.scrolled {
-  position: fixed;
   top: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(760px, 92vw);
+  max-width: min(760px, 92vw);
   border-radius: 999px;
-  border: 1px solid var(--border-gold);
+  border-color: var(--border-gold);
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
 }
 
