@@ -370,6 +370,10 @@
   }
 
   function observeReveals() {
+    document
+      .querySelectorAll(".sec-head-row, .territory-card, .format-card, .review-card, .quiz-box, .club-card, .pack-tray-card")
+      .forEach((el) => el.classList.add("reveal"));
+
     const els = document.querySelectorAll(".reveal:not(.is-visible)");
     if (!("IntersectionObserver" in window)) {
       els.forEach((el) => el.classList.add("is-visible"));
@@ -377,8 +381,9 @@
     }
     const io = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
+        entries.forEach((entry, idx) => {
           if (entry.isIntersecting) {
+            entry.target.style.transitionDelay = `${Math.min(idx * 65, 260)}ms`;
             entry.target.classList.add("is-visible");
             io.unobserve(entry.target);
           }
