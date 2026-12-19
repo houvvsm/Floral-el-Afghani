@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import vm from "node:vm";
 import * as api from "../frontend/js/api/index.js";
+import { toLegacy } from "../frontend/js/api/legacy.js";
+import { buildSeedProducts } from "../frontend/js/api/seed.js";
 
 const results = [];
 
@@ -159,6 +163,19 @@ await test("Custom pack lines are accepted in createOrder", async () => {
   assert.equal(packOrder.subtotal, 25000);
   assert.equal(packOrder.deliveryFee, 3500);
   assert.equal(packOrder.total, 28500);
+});
+
+await test("toLegacy(seed) deeply equals every original data.js entry", async () => {
+  const sandbox = { window: {} };
+  vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync("frontend/js/data.js", "utf8"), sandbox);
+  const original = JSON.parse(JSON.stringify(sandbox.window.FEA_PRODUCTS));
+  const seed = buildSeedProducts();
+
+  assert.equal(seed.length, original.length);
+  for (let i = 0; i < seed.length; i += 1) {
+    assert.deepEqual(toLegacy(seed[i]), original[i]);
+  }
 });
 
 const failed = results.filter((r) => !r.ok).length;

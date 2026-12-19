@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../css/styles.css" />
+  <link rel="stylesheet" href="../css/features.css" />
 </head>
 <body>
   <div id="site-header-mount"></div>
@@ -32,85 +33,143 @@
 
   <div id="site-footer-mount"></div>
 
+  <script src="../js/ready.js"></script>
   <script src="../js/data.js"></script>
   <script src="../js/shared.js"></script>
   <script>
-    const params = new URLSearchParams(location.search);
-    const productId = params.get("id") || window.FEA_PRODUCTS[0].id;
-    const product = window.FEA_PRODUCTS.find((p) => p.id === productId) || window.FEA_PRODUCTS[0];
-    let qty = 1;
+    FEA_WHEN_READY(function () {
+      const params = new URLSearchParams(location.search);
+      const requestedId = params.get("id");
+      let product = null;
+      let relatedList = [];
+      let qty = 1;
 
-    function renderPDP() {
-      const lang = window.FEA.lang;
-      document.title = `${product.name} — Floral El Afghani`;
-      document.getElementById("relEye").textContent = lang === "fr" ? "Accords Complémentaires" : "Curated Pairings";
-      document.getElementById("relTitle").textContent = lang === "fr" ? "Compléter le Sillage" : "Complete the Sillage";
-
-      document.getElementById("pdpRoot").innerHTML = `
-        <div class="pdp-gallery">
-          <img src="${product.image}" alt="${product.name}" />
-        </div>
-        <div>
-          <div class="breadcrumb">
-            <a href="index.html">${lang === "fr" ? "Accueil" : "Home"}</a>
-            <span>/</span>
-            <a href="shop.html?cat=${product.category}">${lang === "fr" ? "Boutique" : "Boutique"}</a>
-            <span>/</span>
-            <span style="color:var(--gold);">${product.num}</span>
+      function renderNotFound() {
+        const lang = window.FEA.lang;
+        const dict = window.FEA_I18N[lang] || window.FEA_I18N.fr;
+        document.getElementById("pdpRoot").innerHTML = `
+          <div class="fea-error-box" style="grid-column:1/-1;">
+            <h1 class="heading-lg">${dict.not_found_title || "Produit introuvable"}</h1>
+            <p>${dict.not_found_desc || "La création demandée n'existe pas."}</p>
+            <a href="shop.html" class="btn-gold-pill">${dict.back_to_shop || "Retour à la boutique"}</a>
           </div>
-          <div class="eyebrow">${product.format}</div>
-          <h1 class="serif-lg" style="margin-top:12px;">${product.name}</h1>
-          <div class="pdp-price">${window.FEA.formatMAD(product.price)}</div>
-          <p style="color:var(--ink-soft); margin:0 0 24px;">${product.description[lang]}</p>
+        `;
+      }
 
-          <div class="pyramid-table">
-            <div class="pyramid-row"><small>${lang === "fr" ? "Notes de Tête" : "Top Notes"}</small><span>${product.notes.top[lang]}</span></div>
-            <div class="pyramid-row"><small>${lang === "fr" ? "Notes de Cœur" : "Heart Notes"}</small><span>${product.notes.heart[lang]}</span></div>
-            <div class="pyramid-row"><small>${lang === "fr" ? "Notes de Fond" : "Base Notes"}</small><span>${product.notes.base[lang]}</span></div>
+      function renderPDP() {
+        if (!product) {
+          renderNotFound();
+          return;
+        }
+        const lang = window.FEA.lang;
+        const dict = window.FEA_I18N[lang] || window.FEA_I18N.fr;
+        document.title = `${product.name} — Floral El Afghani`;
+        document.getElementById("relEye").textContent = lang === "fr" ? "Accords Complémentaires" : "Curated Pairings";
+        document.getElementById("relTitle").textContent = lang === "fr" ? "Compléter le Sillage" : "Complete the Sillage";
+
+        const orig = window.FEA_ORIGINALS && window.FEA_ORIGINALS[product.id];
+        const origHtml = orig && orig.show && product.category !== "diffuseur"
+          ? `<div class="fea-original-slot" style="margin-top:20px;">${orig.image ? `<img src="${orig.image}" alt="${dict.original_label || "Parfum original"}" />` : ""}<div><span class="fea-original-label">${dict.original_label || "Parfum original"}</span><span class="fea-original-caption">${dict.inspired_by || "Inspiré de :"} ${orig.inspiredBy || ""}</span></div></div>`
+          : "";
+
+        document.getElementById("pdpRoot").innerHTML = `
+          <div class="pdp-gallery">
+            <img src="${product.image}" alt="${product.name}" />
           </div>
-
-          <div class="intensity-bars">
-            <div>
-              <small style="font-size:0.68rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--ink-soft);">${lang === "fr" ? "Intensité" : "Intensity"}</small>
-              <div class="bar-track"><div class="bar-fill" style="width:${product.intensity}%"></div></div>
+          <div>
+            <div class="breadcrumb">
+              <a href="index.html">${lang === "fr" ? "Accueil" : "Home"}</a>
+              <span>/</span>
+              <a href="shop.html?cat=${product.category}">${lang === "fr" ? "Boutique" : "Boutique"}</a>
+              <span>/</span>
+              <span style="color:var(--gold);">${product.num}</span>
             </div>
-            <div>
-              <small style="font-size:0.68rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--ink-soft);">${lang === "fr" ? "Tenue" : "Longevity"}</small>
-              <div class="bar-track"><div class="bar-fill" style="width:${product.longevity}%"></div></div>
+            <div class="eyebrow">${product.format}</div>
+            <h1 class="serif-lg" style="margin-top:12px;">${product.name}</h1>
+            <div class="pdp-price">${window.FEA.formatMAD(product.price)}</div>
+            <p style="color:var(--ink-soft); margin:0 0 24px;">${product.description[lang]}</p>
+
+            <div class="pyramid-table">
+              <div class="pyramid-row"><small>${lang === "fr" ? "Notes de Tête" : "Top Notes"}</small><span>${product.notes.top[lang]}</span></div>
+              <div class="pyramid-row"><small>${lang === "fr" ? "Notes de Cœur" : "Heart Notes"}</small><span>${product.notes.heart[lang]}</span></div>
+              <div class="pyramid-row"><small>${lang === "fr" ? "Notes de Fond" : "Base Notes"}</small><span>${product.notes.base[lang]}</span></div>
             </div>
-          </div>
 
-          <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap;">
-            <div class="qty-inline" style="height:46px;">
-              <button type="button" id="pdpMinus" style="height:44px; width:40px;">−</button>
-              <span id="pdpQty" style="min-width:34px;">${qty}</span>
-              <button type="button" id="pdpPlus" style="height:44px; width:40px;">+</button>
+            <div class="intensity-bars">
+              <div>
+                <small style="font-size:0.68rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--ink-soft);">${lang === "fr" ? "Intensité" : "Intensity"}</small>
+                <div class="bar-track"><div class="bar-fill" style="width:${product.intensity}%"></div></div>
+              </div>
+              <div>
+                <small style="font-size:0.68rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--ink-soft);">${lang === "fr" ? "Tenue" : "Longevity"}</small>
+                <div class="bar-track"><div class="bar-fill" style="width:${product.longevity}%"></div></div>
+              </div>
             </div>
-            <button type="button" class="btn-arch" id="pdpAddBtn" style="flex:1; min-width:220px;">
-              ${lang === "fr" ? "Ajouter au Panier" : "Add to Bag"} · ${window.FEA.formatMAD(product.price * qty)}
-            </button>
+
+            <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap;">
+              <div class="qty-inline" style="height:46px;">
+                <button type="button" id="pdpMinus" style="height:44px; width:40px;">−</button>
+                <span id="pdpQty" style="min-width:34px;">${qty}</span>
+                <button type="button" id="pdpPlus" style="height:44px; width:40px;">+</button>
+              </div>
+              <button type="button" class="btn-arch" id="pdpAddBtn" style="flex:1; min-width:220px;">
+                ${lang === "fr" ? "Ajouter au Panier" : "Add to Bag"} · ${window.FEA.formatMAD(product.price * qty)}
+              </button>
+            </div>
+            ${origHtml}
           </div>
-        </div>
-      `;
+        `;
 
-      document.getElementById("pdpMinus").addEventListener("click", () => {
-        if (qty > 1) { qty -= 1; renderPDP(); }
-      });
-      document.getElementById("pdpPlus").addEventListener("click", () => {
-        qty += 1; renderPDP();
-      });
-      document.getElementById("pdpAddBtn").addEventListener("click", () => {
-        window.FEA.addToCart(product.id, qty);
-        window.FEA.openBag();
-      });
+        document.getElementById("pdpMinus").addEventListener("click", () => {
+          if (qty > 1) { qty -= 1; renderPDP(); }
+        });
+        document.getElementById("pdpPlus").addEventListener("click", () => {
+          qty += 1; renderPDP();
+        });
+        document.getElementById("pdpAddBtn").addEventListener("click", () => {
+          window.FEA.addToCart(product.id, qty);
+          window.FEA.openBag();
+        });
 
-      const related = window.FEA_PRODUCTS.filter((p) => p.id !== product.id).slice(0, 4);
-      document.getElementById("relatedGrid").innerHTML = related.map(window.FEA.renderProductCard).join("");
-      window.FEA.observeReveals();
-    }
+        document.getElementById("relatedGrid").innerHTML = relatedList.map(window.FEA.renderProductCard).join("");
+        window.FEA.observeReveals();
+      }
 
-    renderPDP();
-    window.FEA.onLangChange(renderPDP);
+      async function loadProduct() {
+        const root = document.getElementById("pdpRoot");
+        root.innerHTML = `<div class="fea-loading-box">...</div>`;
+        const targetId = requestedId || window.FEA_PRODUCTS[0].id;
+        try {
+          if (window.FEA_API) {
+            await window.FEA_API.getProduct(targetId);
+            product = window.FEA_PRODUCTS.find((p) => p.id === targetId) || null;
+            if (product) {
+              const catParam = product.category === "diffuseur" ? product.subCategory : product.category;
+              const relRes = await window.FEA_API.getProducts({ category: catParam, pageSize: 12 });
+              const map = new Map(window.FEA_PRODUCTS.map((p) => [p.id, p]));
+              relatedList = relRes.items.map((x) => map.get(x.id)).filter((p) => p && p.id !== product.id).slice(0, 4);
+            }
+          } else {
+            product = requestedId ? window.FEA_PRODUCTS.find((p) => p.id === requestedId) : window.FEA_PRODUCTS[0];
+            if (product) relatedList = window.FEA_PRODUCTS.filter((p) => p.id !== product.id).slice(0, 4);
+          }
+          renderPDP();
+        } catch (err) {
+          if (err && err.status === 404) {
+            product = null;
+            renderNotFound();
+          } else {
+            const lang = window.FEA.lang;
+            root.innerHTML = `<div class="fea-error-box" style="grid-column:1/-1;"><p>${(window.FEA_I18N[lang] && window.FEA_I18N[lang].load_error) || "Erreur"}</p><button type="button" class="btn-ghost-pill" id="retryPdpBtn">${(window.FEA_I18N[lang] && window.FEA_I18N[lang].retry) || "Réessayer"}</button></div>`;
+            document.getElementById("retryPdpBtn")?.addEventListener("click", loadProduct);
+          }
+        }
+      }
+
+      loadProduct();
+      window.FEA.onLangChange(renderPDP);
+    });
   </script>
+  <script type="module" src="../js/api/bridge.js"></script>
 </body>
 </html>
