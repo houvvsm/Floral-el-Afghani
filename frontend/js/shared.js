@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    FLORAL EL AFGHANI — Shared Multi-Page Chrome, Cart Drawer & i18n Engine
    ========================================================================== */
 
@@ -46,7 +46,7 @@
       <header class="site-header" id="siteHeader">
         <div class="wrap header-inner">
           <a href="index.html" class="brand-left" aria-label="Floral El Afghani">
-            <img src="assets/logo.png" alt="Floral El Afghani" />
+            <img src="../assets/logo.png" alt="Floral El Afghani" />
           </a>
 
           <nav class="nav-center" id="mobileNav" aria-label="Navigation">
@@ -79,7 +79,7 @@
           <div class="footer-grid">
             <div class="footer-col">
               <a href="index.html" class="brand-center" style="justify-content:flex-start; margin-bottom:16px;">
-                <img src="assets/logo.png" alt="Floral El Afghani" style="height:40px;" />
+                <img src="../assets/logo.png" alt="Floral El Afghani" style="height:40px;" />
               </a>
               <p style="color: var(--ink-soft); font-size:0.86rem; max-width:34ch; margin:0;" data-i18n="footer_desc">${t("footer_desc")}</p>
             </div>
@@ -188,7 +188,7 @@
         const p = PRODUCTS.find((x) => x.id === item.id);
         const title = item.customTitle || (p ? p.name : "");
         const sub = item.customSub || (p ? p.format : "");
-        const img = item.customImg || (p ? p.image : "assets/hero-perfume.jpg");
+        const img = item.customImg || (p ? p.image : "../assets/hero-perfume.jpg");
         const unitPrice = item.customPrice || (p ? p.price : 0);
         const href = item.customPrice ? "index.html#coffret" : `product.html?id=${item.id}`;
         if (!title) return "";
@@ -235,7 +235,7 @@
       customTitle: title,
       customSub: sub,
       customPrice: price,
-      customImg: img || "assets/hero-perfume.jpg"
+      customImg: img || "../assets/hero-perfume.jpg"
     });
     saveCart();
     renderBag();
