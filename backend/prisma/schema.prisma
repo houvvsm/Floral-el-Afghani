@@ -6,3 +6,51 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum ProductType {
+  parfum
+  diffuseur
+}
+
+enum ProductStatus {
+  published
+  draft
+  deleted
+}
+
+model Product {
+  id          String           @id @default(cuid())
+  slug        String           @unique
+  name        String
+  type        ProductType
+  category    String
+  num         String?
+  featured    Boolean          @default(false)
+  status      ProductStatus    @default(published)
+  intensity   Int
+  longevity   Int
+  chord       Json
+  description Json
+  notes       Json
+  images      Json
+  original    Json?
+  variants    ProductVariant[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([status, type])
+  @@index([status, category])
+  @@index([status, featured])
+}
+
+model ProductVariant {
+  id           String  @id @default(cuid())
+  productId    String
+  product      Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  label        String
+  price        Int
+  comparePrice Int?
+  stock        Int     @default(0)
+
+  @@unique([productId, label])
+}
