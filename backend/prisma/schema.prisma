@@ -54,3 +54,21 @@ model ProductVariant {
 
   @@unique([productId, label])
 }
+
+model Review {
+  id        String   @id @default(cuid())
+  rating    Int
+  quote     String
+  author    String
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model Setting {
+  id                    Int      @id @default(1)
+  whatsappNumber        String
+  adminEmail            String
+  freeShippingThreshold Int
+  cities                Json
+  updatedAt             DateTime @updatedAt
+}

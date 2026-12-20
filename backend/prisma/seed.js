@@ -1,5 +1,5 @@
 import { prisma } from "../src/lib/prisma.js";
-import { FEATURED_IDS, SEED_PRODUCTS } from "./seed-data.js";
+import { FEATURED_IDS, SEED_PRODUCTS, SEED_REVIEWS, SEED_SETTINGS } from "./seed-data.js";
 
 const DEFAULT_STOCK = 50; // Handoff placeholder.
 
@@ -53,11 +53,29 @@ async function main() {
     });
   }
 
-  const [products, variants] = await Promise.all([
+  await prisma.setting.upsert({
+    where: { id: 1 },
+    create: { id: 1, ...SEED_SETTINGS },
+    update: { ...SEED_SETTINGS }
+  });
+
+  for (const review of SEED_REVIEWS) {
+    await prisma.review.upsert({
+      where: { id: review.id },
+      create: { ...review, published: true },
+      update: { ...review, published: true }
+    });
+  }
+
+  const [products, variants, reviews, settings] = await Promise.all([
     prisma.product.count(),
-    prisma.productVariant.count()
+    prisma.productVariant.count(),
+    prisma.review.count(),
+    prisma.setting.count()
   ]);
-  console.log(`products=${products} variants=${variants}`);
+  console.log(
+    `products=${products} variants=${variants} reviews=${reviews} settings=${settings}`
+  );
 }
 
 main()

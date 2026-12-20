@@ -275,3 +275,44 @@ export const FEATURED_IDS = new Set([
   "dior-intense-30ml",
   "diffuseur-maison-mangue"
 ]);
+
+/* Copied from frontend/js/api/seed.js (SEED_REVIEWS).
+   Ids are fixed so seeding twice never duplicates rows. */
+export const SEED_REVIEWS = [
+  {
+    id: "seed-review-1",
+    rating: 5,
+    quote: "« Tom Ford 30 ml tient toute la journée, et la livraison sur Casablanca a été faite le jour même. »",
+    author: "Youssef B. — Casablanca"
+  },
+  {
+    id: "seed-review-2",
+    rating: 5,
+    quote: "« Le coffret 3 parfums est parfait pour offrir. Coco Mademoiselle et J'adore sont incroyables. »",
+    author: "Salma K. — Rabat"
+  },
+  {
+    id: "seed-review-3",
+    rating: 5,
+    quote: "« Le diffuseur voiture Ananas et celui de bureau Vanille parfument sans être entêtants. »",
+    author: "Amine R. — Marrakech"
+  }
+];
+
+/* Copied from frontend/js/api/seed.js (SEED_SETTINGS / CONFIG).
+   Money values (cities fees and freeShippingThreshold) are centimes:
+   30000 = 300 DH, 2000 = 20 DH, as required by BACKEND_HANDOFF.md. */
+export const SEED_SETTINGS = {
+  whatsappNumber: "212701131304",
+  adminEmail: "contact@parfumierelafghani.com",
+  cities: {
+    Casablanca: 2000,
+    Rabat: 3500,
+    Marrakech: 4000,
+    Tanger: 4000,
+    Agadir: 4500,
+    "Fès": 4000,
+    Autre: 4500
+  },
+  freeShippingThreshold: 30000
+};

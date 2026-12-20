@@ -140,7 +140,7 @@ export async function getFeaturedProducts() {
   const products = await prisma.product.findMany({
     where: { status: "published", featured: true },
     include: PRODUCT_INCLUDE,
-    orderBy: { createdAt: "desc" }
+    orderBy: { createdAt: "asc" }
   });
 
   return products.map(toApiProduct);
@@ -176,7 +176,7 @@ export async function listProducts(query = {}) {
   const products = await prisma.product.findMany({
     where,
     include: PRODUCT_INCLUDE,
-    orderBy: [{ featured: "desc" }, { createdAt: "desc" }]
+    orderBy: [{ featured: "desc" }, { createdAt: "asc" }]
   });
 
   let list = products;
@@ -196,7 +196,7 @@ export async function listProducts(query = {}) {
       const difference = lowestPrice(a) - lowestPrice(b);
       if (difference !== 0) return difference * direction;
       if (a.featured !== b.featured) return a.featured ? -1 : 1;
-      return new Date(b.createdAt) - new Date(a.createdAt);
+      return new Date(a.createdAt) - new Date(b.createdAt);
     });
   }
 

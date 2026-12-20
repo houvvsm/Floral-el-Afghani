@@ -1,6 +1,8 @@
 import express from "express";
 import health from "./routes/health.js";
 import products from "./routes/products.js";
+import reviews from "./routes/reviews.js";
+import settings from "./routes/settings.js";
 import { ApiError } from "./lib/errors.js";
 
 const app = express();
@@ -8,6 +10,8 @@ const app = express();
 app.use(express.json());
 app.use("/api/v1", health);
 app.use("/api/v1/products", products);
+app.use("/api/v1/reviews", reviews);
+app.use("/api/v1/settings", settings);
 
 app.use("/api/v1", (_req, res) => {
   res.status(404).json({ code: "NOT_FOUND", message: "Route inconnue." });
