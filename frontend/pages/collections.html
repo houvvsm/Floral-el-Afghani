@@ -1,0 +1,91 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Les Univers — Floral El Afghani | Collections</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main>
+    <section class="page-banner">
+      <div class="wrap">
+        <div class="eyebrow" id="colEye">Lookbook Olfactif</div>
+        <h1 id="colTitle">Trois Univers, Douze Signatures</h1>
+        <p id="colSub">Parfums masculins, bouquets féminins et diffuseurs d'intérieur pensés pour chaque instant.</p>
+      </div>
+    </section>
+
+    <section class="manifesto-section">
+      <div class="manifesto-media reveal">
+        <img src="../assets/perfume-homme.jpg" alt="Parfums Homme 30ml" />
+      </div>
+      <div class="manifesto-content reveal">
+        <div class="eyebrow">01 · 30 ML · 100 MAD</div>
+        <h2 class="serif-lg" style="margin:14px 0 16px;" id="c1Title">Parfums Homme</h2>
+        <p class="manifesto-copy" id="c1Desc">
+          Armani You, Dior Intense, Lacoste Blanc et Tom Ford : quatre sillages contrastés mêlant safran, bois de oud, iris poudré et cèdre de Virginie.
+        </p>
+        <div><a href="shop.html?cat=homme" class="btn-arch" id="c1Btn">Découvrir Homme</a></div>
+      </div>
+    </section>
+
+    <section class="manifesto-section">
+      <div class="manifesto-content reveal" style="border-right:1px solid var(--line-subtle);">
+        <div class="eyebrow">02 · 30 ML · 100 MAD</div>
+        <h2 class="serif-lg" style="margin:14px 0 16px;" id="c2Title">Parfums Femme</h2>
+        <p class="manifesto-copy" id="c2Desc">
+          Coco Mademoiselle, J’adore, La vie est belle et Scandal Femme : la lumière du jasmin sambac, la rose de Mai et l'ambre gourmand.
+        </p>
+        <div><a href="shop.html?cat=femme" class="btn-arch" id="c2Btn">Découvrir Femme</a></div>
+      </div>
+      <div class="manifesto-media reveal" style="border-right:none;">
+        <img src="../assets/perfume-femme.jpg" alt="Parfums Femme 30ml" />
+      </div>
+    </section>
+
+    <section class="manifesto-section">
+      <div class="manifesto-media reveal">
+        <img src="../assets/diffuser.jpg" alt="Diffuseurs d'Ambiance" />
+      </div>
+      <div class="manifesto-content reveal">
+        <div class="eyebrow">03 · ESPACES · 49 MAD</div>
+        <h2 class="serif-lg" style="margin:14px 0 16px;" id="c3Title">Diffuseurs d'Ambiance</h2>
+        <p class="manifesto-copy" id="c3Desc">
+          Déclinés pour la Voiture (Ananas, Pêche), le Bureau (Vanille) et la Maison (Mangue), pour prolonger l'art du parfum dans vos lieux de vie.
+        </p>
+        <div><a href="shop.html?cat=diffuseur" class="btn-arch" id="c3Btn">Découvrir Diffuseurs</a></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/shared.js"></script>
+  <script>
+    function renderCollectionsLang(lang) {
+      document.getElementById("colEye").textContent = lang === "fr" ? "Lookbook Olfactif" : "Olfactory Lookbook";
+      document.getElementById("colTitle").textContent = lang === "fr" ? "Trois Univers, Douze Signatures" : "Three Universes, Twelve Signatures";
+      document.getElementById("colSub").textContent = lang === "fr"
+        ? "Parfums masculins, bouquets féminins et diffuseurs d'intérieur pensés pour chaque instant."
+        : "Masculine trails, feminine bouquets, and ambient diffusers crafted for every moment.";
+      document.getElementById("c1Title").textContent = lang === "fr" ? "Parfums Homme" : "Men's Perfumes";
+      document.getElementById("c1Btn").textContent = lang === "fr" ? "Découvrir Homme" : "Shop Men's";
+      document.getElementById("c2Title").textContent = lang === "fr" ? "Parfums Femme" : "Women's Perfumes";
+      document.getElementById("c2Btn").textContent = lang === "fr" ? "Découvrir Femme" : "Shop Women's";
+      document.getElementById("c3Title").textContent = lang === "fr" ? "Diffuseurs d'Ambiance" : "Ambient Diffusers";
+      document.getElementById("c3Btn").textContent = lang === "fr" ? "Découvrir Diffuseurs" : "Shop Diffusers";
+    }
+    renderCollectionsLang(window.FEA.lang);
+    window.FEA.observeReveals();
+    window.FEA.onLangChange(renderCollectionsLang);
+  </script>
+</body>
+</html>
