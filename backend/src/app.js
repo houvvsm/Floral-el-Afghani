@@ -1,3 +1,5 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import express from "express";
 import health from "./routes/health.js";
 import products from "./routes/products.js";
@@ -16,6 +18,23 @@ app.use("/api/v1/settings", settings);
 app.use("/api/v1", (_req, res) => {
   res.status(404).json({ code: "NOT_FOUND", message: "Route inconnue." });
 });
+
+const frontendDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../frontend");
+
+app.use((req, res, next) => {
+  let pathname;
+  try {
+    pathname = decodeURIComponent(req.path).replace(/\\/g, "/");
+  } catch {
+    return res.status(404).end();
+  }
+  if (pathname.split("/").some((segment) => segment.startsWith("."))) {
+    return res.status(404).end();
+  }
+  next();
+});
+
+app.use(express.static(frontendDir, { dotfiles: "ignore" }));
 
 function redact(message) {
   return String(message).replace(

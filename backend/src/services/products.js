@@ -105,8 +105,8 @@ function validateListParams(raw = {}) {
   if (raw.pageSize !== undefined) {
     const value = String(raw.pageSize);
     const number = Number(value);
-    if (!/^\d+$/.test(value) || !Number.isInteger(number) || number < 1 || number > 50) {
-      fields.pageSize = "pageSize doit être compris entre 1 et 50.";
+    if (!/^\d+$/.test(value) || !Number.isInteger(number) || number < 1 || number > 100) {
+      fields.pageSize = "pageSize doit être compris entre 1 et 100.";
     } else {
       pageSize = number;
     }

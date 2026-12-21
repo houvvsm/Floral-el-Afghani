@@ -4,7 +4,7 @@
    ========================================================================== */
 
 export const CONFIG = {
-  USE_MOCK: true,
+  USE_MOCK: false,
   API_BASE: "/api/v1",
   WHATSAPP_NUMBER: "212701131304", // From existing site (+212 701 13 13 04)
   ADMIN_EMAIL: "contact@parfumierelafghani.com", // From existing site
