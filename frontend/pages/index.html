@@ -429,7 +429,8 @@
       } else {
         lbl.textContent = lang === "fr" ? "RÉSULTAT · 03 / 03" : "RESULT · 03 / 03";
         bar.style.width = "100%";
-        const rec = window.FEA_PRODUCTS.find((p) => p.id === getQuizRecommendation()) || window.FEA_PRODUCTS[0];
+        const recSlug = getQuizRecommendation();
+        const rec = window.FEA_PRODUCTS.find((p) => p.id === recSlug || p.slug === recSlug) || window.FEA_PRODUCTS[0];
         stage.innerHTML = `
           <div class="quiz-result-grid">
             <img src="${rec.image}" alt="${rec.name}" style="width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:12px;" />

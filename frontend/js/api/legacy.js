@@ -8,6 +8,7 @@ export function toLegacy(product) {
   const priceCentimes = product.variants && product.variants[0] ? product.variants[0].price : Math.round((product.price || 0) * 100);
   return {
     id: product.id,
+    slug: product.slug,
     num: product.num || "N° 00",
     name: product.name,
     category: isDiffuser ? "diffuseur" : product.category,

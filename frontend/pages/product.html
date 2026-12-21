@@ -142,7 +142,7 @@
         try {
           if (window.FEA_API) {
             await window.FEA_API.getProduct(targetId);
-            product = window.FEA_PRODUCTS.find((p) => p.id === targetId) || null;
+            product = window.FEA_PRODUCTS.find((p) => p.id === targetId || p.slug === targetId) || null;
             if (product) {
               const catParam = product.category === "diffuseur" ? product.subCategory : product.category;
               const relRes = await window.FEA_API.getProducts({ category: catParam, pageSize: 12 });
