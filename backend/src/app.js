@@ -1,10 +1,11 @@
-import path from "node:path";
+﻿import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
 import health from "./routes/health.js";
 import products from "./routes/products.js";
 import reviews from "./routes/reviews.js";
 import settings from "./routes/settings.js";
+import orders from "./routes/orders.js";
 import { ApiError } from "./lib/errors.js";
 
 const app = express();
@@ -14,6 +15,7 @@ app.use("/api/v1", health);
 app.use("/api/v1/products", products);
 app.use("/api/v1/reviews", reviews);
 app.use("/api/v1/settings", settings);
+app.use("/api/v1/orders", orders);
 
 app.use("/api/v1", (_req, res) => {
   res.status(404).json({ code: "NOT_FOUND", message: "Route inconnue." });

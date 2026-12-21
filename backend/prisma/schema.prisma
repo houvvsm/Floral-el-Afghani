@@ -18,6 +18,23 @@ enum ProductStatus {
   deleted
 }
 
+enum OrderStatus {
+  pending
+  confirmed
+  shipped
+  delivered
+  cancelled
+}
+
+enum PaymentMethod {
+  cod
+}
+
+enum OrderItemKind {
+  product
+  custom_pack
+}
+
 model Product {
   id          String           @id @default(cuid())
   slug        String           @unique
@@ -71,4 +88,68 @@ model Setting {
   freeShippingThreshold Int
   cities                Json
   updatedAt             DateTime @updatedAt
+}
+
+model Order {
+  id               String             @id @default(cuid())
+  number           String             @unique
+  userId           String?
+
+  customerName     String
+  customerPhone    String
+  customerCity     String
+  customerAddress  String
+  customerNote     String?
+
+  subtotalCents    Int
+  deliveryFeeCents Int
+  totalCents       Int
+  payment          PaymentMethod      @default(cod)
+  status           OrderStatus        @default(pending)
+
+  items            OrderItem[]
+  statusHistory    OrderStatusEvent[]
+
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([customerPhone])
+}
+
+model OrderItem {
+  id             String        @id @default(cuid())
+  orderId        String
+  order          Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  kind           OrderItemKind @default(product)
+  productId      String?
+  variantId      String?
+
+  name           String
+  label          String
+  unitPriceCents Int
+  quantity       Int
+
+  meta           Json?
+
+  @@index([orderId])
+}
+
+model OrderStatusEvent {
+  id        String      @id @default(cuid())
+  orderId   String
+  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    OrderStatus
+  note      String?
+  byName    String
+  createdAt DateTime    @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+model OrderCounter {
+  year Int @id
+  last Int
 }
