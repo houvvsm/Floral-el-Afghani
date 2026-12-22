@@ -216,31 +216,80 @@
       .join("");
   }
 
+  function getProductVariantId(product) {
+    return product && product.variantId ? String(product.variantId) : "";
+  }
+
+  function isCheckoutItem(item) {
+    if (!item || item.customPrice || item.customTitle) return false;
+    if (!item.id || !item.variantId) return false;
+    const qty = Number(item.qty);
+    return Number.isInteger(qty) && qty > 0;
+  }
+
+  // Carts saved before variantId existed: backfill only when the product has
+  // exactly one variant. Never guess when there are multiple variants.
+  async function backfillLegacyCart() {
+    const legacy = state.cart.filter((i) => i && !i.customPrice && !i.customTitle && !i.variantId);
+    const blocked = [];
+    let changed = false;
+    for (const item of legacy) {
+      let product = null;
+      if (window.FEA_API && typeof window.FEA_API.getProduct === "function") {
+        try {
+          product = await window.FEA_API.getProduct(item.id);
+        } catch { /* leave the cart untouched below */ }
+      }
+      const variants = Array.isArray(product && product.variants) ? product.variants : [];
+      if (variants.length === 1 && variants[0] && variants[0].id) {
+        item.variantId = String(variants[0].id);
+        changed = true;
+      } else {
+        blocked.push(item);
+      }
+    }
+    if (changed) saveCart();
+    return blocked;
+  }
+
+  function showCheckoutBlocked(blocked) {
+    const body = document.getElementById("feaCheckoutBody");
+    const names = blocked
+      .map((i) => i.customTitle || (PRODUCTS.find((p) => p.id === i.id) || {}).name || i.id)
+      .join(", ");
+    body.innerHTML = `
+      <div style="display:grid; gap:16px; padding:10px 0;">
+        <p id="feaCoBlockedMsg" style="color:var(--ink-soft); font-size:0.86rem; line-height:1.6; margin:0;"></p>
+        <button type="button" class="btn-arch btn-arch-ghost" id="feaCoBackToBag">${t("bag_title")}</button>
+      </div>
+    `;
+    document.getElementById("feaCoBlockedMsg").textContent = state.lang === "fr"
+      ? `Votre panier a été conservé. Les articles suivants n'ont pas de variante unique et ne peuvent pas être commandés : ${names}. Veuillez les retirer du panier et les rajouter depuis la fiche produit.`
+      : `Your bag has been kept. The following items do not have a single unambiguous variant and cannot be ordered: ${names}. Please remove them from your bag and add them again from the product page.`;
+    document.getElementById("feaCoBackToBag")?.addEventListener("click", openBag);
+    document.getElementById("feaBackdrop")?.classList.add("open");
+    document.getElementById("feaCheckoutModal")?.classList.add("open");
+  }
+
   function addToCart(id, qty = 1) {
     const p = PRODUCTS.find((x) => x.id === id);
     if (!p) return;
-    const hit = state.cart.find((i) => i.id === id && !i.customPrice);
-    if (hit) hit.qty += qty;
-    else state.cart.push({ id, qty });
+    const variantId = getProductVariantId(p);
+    if (!variantId) {
+      showToast(state.lang === "fr" ? "Produit indisponible pour le moment." : "Product unavailable right now.");
+      return;
+    }
+    const safeQty = Math.max(1, Math.min(99, Number(qty) || 1));
+    const hit = state.cart.find((i) => i.id === id && i.variantId === variantId && !i.customPrice);
+    if (hit) hit.qty = Math.min(99, Number(hit.qty || 0) + safeQty);
+    else state.cart.push({ id, variantId, qty: safeQty });
     saveCart();
     renderBag();
     showToast(`${p.name} · ${t("toast_added")}`);
   }
 
-  function addCustomPack(title, sub, price, img) {
-    const id = `pack-${Date.now()}`;
-    state.cart.push({
-      id,
-      qty: 1,
-      customTitle: title,
-      customSub: sub,
-      customPrice: price,
-      customImg: img || "../assets/hero-perfume.jpg"
-    });
-    saveCart();
-    renderBag();
-    openBag();
-    showToast(`${title} · ${t("toast_added")}`);
+  function addCustomPack() {
+    showToast(state.lang === "fr" ? "Les coffrets personnalisés seront disponibles bientôt." : "Custom packs will be available soon.");
   }
 
   function closeOverlays() {
@@ -255,17 +304,23 @@
     document.getElementById("feaBagDrawer")?.classList.add("open");
   }
 
-  function openCheckout() {
+  async function openCheckout() {
     if (!state.cart.length) {
       showToast(t("bag_empty"));
       return;
     }
     closeOverlays();
     const body = document.getElementById("feaCheckoutBody");
+    const blocked = await backfillLegacyCart();
+    const invalid = blocked.concat(state.cart.filter((i) => !isCheckoutItem(i) && !blocked.includes(i)));
+    if (invalid.length) {
+      showCheckoutBlocked(invalid);
+      return;
+    }
+
     const subtotal = state.cart.reduce((s, i) => {
-      if (i.customPrice) return s + i.customPrice * i.qty;
       const p = PRODUCTS.find((x) => x.id === i.id);
-      return s + (p ? p.price * i.qty : 0);
+      return s + (p ? p.price * Number(i.qty || 0) : 0);
     }, 0);
 
     body.innerHTML = `
@@ -273,52 +328,152 @@
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
           <div>
             <label style="display:block; font-size:0.7rem; letter-spacing:0.16em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:6px;">${t("co_name")}</label>
-            <input class="arch-input" style="width:100%;" required />
+            <input class="arch-input" style="width:100%;" name="name" required />
           </div>
           <div>
             <label style="display:block; font-size:0.7rem; letter-spacing:0.16em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:6px;">${t("co_phone")}</label>
-            <input class="arch-input" style="width:100%;" type="tel" placeholder="+212 6..." required />
+            <input class="arch-input" style="width:100%;" name="phone" type="tel" placeholder="+212 6..." required />
           </div>
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
           <div>
             <label style="display:block; font-size:0.7rem; letter-spacing:0.16em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:6px;">${t("co_city")}</label>
-            <input class="arch-input" style="width:100%;" value="Casablanca" required />
+            <input class="arch-input" style="width:100%;" name="city" value="Casablanca" required />
           </div>
           <div>
             <label style="display:block; font-size:0.7rem; letter-spacing:0.16em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:6px;">${t("co_payment")}</label>
-            <select class="arch-input" style="width:100%;">
-              <option>${t("co_cod")}</option>
-              <option>${t("co_card")}</option>
-            </select>
+            <input class="arch-input" style="width:100%; opacity:0.9;" value="${t("co_cod")}" readonly />
+            <input type="hidden" name="payment" value="cod" />
           </div>
         </div>
         <div>
           <label style="display:block; font-size:0.7rem; letter-spacing:0.16em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:6px;">${t("co_address")}</label>
-          <input class="arch-input" style="width:100%;" required />
+          <input class="arch-input" style="width:100%;" name="address" required />
         </div>
+        <div id="feaCoError" style="display:none; border:1px solid rgba(176, 74, 74, 0.35); background:rgba(176, 74, 74, 0.08); color:#b85c5c; padding:10px 12px; font-size:0.8rem; line-height:1.5;"></div>
         <div style="display:flex; justify-content:space-between; align-items:center; padding-top:12px; border-top:1px solid var(--line-subtle);">
           <span style="text-transform:uppercase; letter-spacing:0.16em; font-size:0.75rem; color:var(--ink-soft);">${t("bag_subtotal")}</span>
           <strong style="font-family:var(--font-display); font-size:1.45rem; color:var(--gold-bright);">${formatMAD(subtotal)}</strong>
         </div>
-        <button type="submit" class="btn-arch" style="width:100%;">${t("co_confirm")}</button>
+        <button type="submit" class="btn-arch" style="width:100%;" id="feaCoSubmitBtn">${t("co_confirm")}</button>
       </form>
     `;
 
-    document.getElementById("feaCoForm").addEventListener("submit", (e) => {
+    const form = document.getElementById("feaCoForm");
+    const submitBtn = document.getElementById("feaCoSubmitBtn");
+    const errorEl = document.getElementById("feaCoError");
+
+    const showFormError = (msg) => {
+      if (!errorEl) return;
+      errorEl.textContent = msg;
+      errorEl.style.display = "block";
+    };
+    const clearFormError = () => {
+      if (!errorEl) return;
+      errorEl.textContent = "";
+      errorEl.style.display = "none";
+    };
+    const setSubmitting = (busy) => {
+      if (!submitBtn) return;
+      submitBtn.disabled = busy;
+      submitBtn.style.opacity = busy ? "0.65" : "1";
+      submitBtn.style.cursor = busy ? "wait" : "pointer";
+      submitBtn.textContent = busy
+        ? (state.lang === "fr" ? "Traitement..." : "Placing order...")
+        : t("co_confirm");
+    };
+
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      state.cart = [];
-      saveCart();
-      renderBag();
-      body.innerHTML = `
-        <div style="text-align:center; padding:20px 10px;">
-          <div style="color:var(--gold); font-size:1.5rem; margin-bottom:10px;">◆</div>
-          <h4 style="font-family:var(--font-display); font-size:1.9rem; font-weight:500; margin:0 0 10px; color:var(--gold-bright);">${t("co_done_title")}</h4>
-          <p style="color:var(--ink-soft); margin:0 0 22px;">${t("co_done_desc")}</p>
-          <button type="button" class="btn-arch btn-arch-ghost" id="feaCoDone">OK</button>
-        </div>
-      `;
-      document.getElementById("feaCoDone").addEventListener("click", closeOverlays);
+      if (form.dataset.submitting === "1") return;
+      clearFormError();
+
+      if (!state.cart.length) {
+        showFormError(state.lang === "fr" ? "Votre panier est vide." : "Your cart is empty.");
+        return;
+      }
+
+      const items = state.cart
+        .filter(isCheckoutItem)
+        .map((item) => ({ productId: item.id, variantId: item.variantId, qty: Number(item.qty) }));
+
+      if (!items.length) {
+        showFormError(state.lang === "fr" ? "Votre panier contient des articles non valides. Veuillez le refaire." : "Your cart contains invalid items. Please rebuild it.");
+        return;
+      }
+
+      const fd = new FormData(form);
+      const payload = {
+        customer: {
+          name: String(fd.get("name") || "").trim(),
+          phone: String(fd.get("phone") || "").trim(),
+          city: String(fd.get("city") || "").trim(),
+          address: String(fd.get("address") || "").trim(),
+          note: ""
+        },
+        items,
+        payment: "cod"
+      };
+
+      if (!payload.customer.name || !payload.customer.phone || !payload.customer.city || !payload.customer.address) {
+        showFormError(state.lang === "fr" ? "Veuillez remplir tous les champs obligatoires." : "Please fill in all required fields.");
+        return;
+      }
+
+      if (!window.FEA_API || typeof window.FEA_API.createOrder !== "function") {
+        showFormError(state.lang === "fr" ? "Le service de commande est indisponible. Rechargez la page." : "Order service is unavailable. Please reload the page.");
+        return;
+      }
+
+      form.dataset.submitting = "1";
+      setSubmitting(true);
+      try {
+        const order = await window.FEA_API.createOrder(payload);
+        state.cart = [];
+        saveCart();
+        renderBag();
+        body.innerHTML = `
+          <div style="text-align:center; padding:20px 10px;">
+            <div style="color:var(--gold); font-size:1.5rem; margin-bottom:10px;">◆</div>
+            <h4 style="font-family:var(--font-display); font-size:1.9rem; font-weight:500; margin:0 0 10px; color:var(--gold-bright);">${t("co_done_title")}</h4>
+            <p style="color:var(--ink-soft); margin:0 0 10px;">${t("co_done_desc")}</p>
+            <p style="color:var(--gold-bright); margin:0 0 22px; font-size:0.92rem; letter-spacing:0.08em; text-transform:uppercase;">${state.lang === "fr" ? "Numéro de commande" : "Order number"} : <strong>${String(order && order.number ? order.number : "")}</strong></p>
+            <button type="button" class="btn-arch btn-arch-ghost" id="feaCoDone">OK</button>
+          </div>
+        `;
+        document.getElementById("feaCoDone").addEventListener("click", closeOverlays);
+      } catch (err) {
+        const code = err && err.code ? String(err.code) : "";
+        let msg = state.lang === "fr"
+          ? "Impossible d'enregistrer la commande pour le moment. Veuillez réessayer."
+          : "Could not place the order right now. Please try again.";
+
+        if (code === "OUT_OF_STOCK") {
+          msg = state.lang === "fr"
+            ? "Stock insuffisant pour un article du panier. Veuillez ajuster votre panier puis réessayer."
+            : "An item in your cart is out of stock. Please adjust your cart and try again.";
+        } else if (code === "INVALID_PHONE") {
+          msg = state.lang === "fr" ? "Numéro de téléphone marocain invalide." : "Invalid Moroccan phone number.";
+        } else if (code === "INVALID_CITY") {
+          msg = state.lang === "fr" ? "Ville de livraison non reconnue." : "Delivery city is not recognized.";
+        } else if (code === "VALIDATION_ERROR" || code === "INVALID_QTY" || code === "EMPTY_ITEMS") {
+          msg = (err && err.message) ? err.message : msg;
+        } else if (code === "PRODUCT_NOT_FOUND" || code === "VARIANT_NOT_FOUND") {
+          msg = state.lang === "fr"
+            ? "Un article du panier n'est plus disponible. Veuillez actualiser la page et réessayer."
+            : "An item in your cart is no longer available. Please refresh and try again.";
+        } else if (code === "RATE_LIMITED") {
+          msg = state.lang === "fr" ? "Trop de tentatives. Veuillez patienter quelques minutes." : "Too many attempts. Please wait a few minutes.";
+        } else if (err && err.message) {
+          msg = err.message;
+        }
+
+        showFormError(msg);
+        showToast(state.lang === "fr" ? "Commande non envoyée." : "Order was not sent.");
+      } finally {
+        delete form.dataset.submitting;
+        setSubmitting(false);
+      }
     });
 
     document.getElementById("feaBackdrop")?.classList.add("open");
