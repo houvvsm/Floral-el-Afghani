@@ -9,40 +9,57 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet" />
   <link rel="stylesheet" href="../css/styles.css" />
   <link rel="stylesheet" href="../css/features.css" />
 </head>
 
 <body>
+  <div id="golden-soul-stage" aria-hidden="true">
+    <div class="golden-wisp golden-wisp-1"></div>
+    <div class="golden-wisp golden-wisp-2"></div>
+    <div class="golden-wisp golden-wisp-3"></div>
+    <div class="golden-cursor-soul"></div>
+    <canvas id="golden-motes"></canvas>
+  </div>
   <div id="site-header-mount"></div>
 
   <main>
-    <!-- Bold Modern Hero -->
-    <section class="hero-modern">
-      <div class="wrap hero-grid">
-        <div>
-          <h1 class="heading-xl" id="heroTitle">
-            LE PARFUM <span class="text-gold">N'A PLUS</span> DE PRIX.
-          </h1>
-          <p class="hero-lead" id="heroLead">
-            Le parfum est la trace avouée d'une passion. Extraits 30 ml haute tenue et diffuseurs d'ambiance pour la
-            maison, le bureau et la voiture.
-          </p>
-          <div class="hero-actions">
-            <a href="#coffret" class="btn-gold-pill" id="heroCta1">Composer mon Coffret →</a>
-            <a href="shop.html" class="btn-ghost-pill" id="heroCta2">Voir la Boutique</a>
+    <!-- Avant-Garde Editorial Hero -->
+    <section class="hero-modern" id="hero">
+      <div class="hero-ambient-grain" aria-hidden="true"></div>
+      <div class="wrap hero-canvas">
+        <h1 class="hero-editorial-title" id="heroTitle">
+          <span class="hero-ivory">LE PARFUM</span><br />
+          <span class="hero-champagne">N'A</span> <span class="hero-ivory">PLUS</span><br />
+          <span class="hero-champagne">DE PRIX.</span>
+        </h1>
+
+        <div class="hero-lower-grid">
+          <div class="hero-lower-left">
+            <p class="hero-lead" id="heroLead">
+              Le parfum est la trace avouée d'une passion. Extraits 30 ml haute tenue et diffuseurs d'ambiance pour la
+              maison, le bureau et la voiture.
+            </p>
+            <div class="hero-actions">
+              <a href="#coffret" class="btn-sharp-gold" id="heroCta1">COMPOSER MON COFFRET →</a>
+              <a href="shop.html" class="link-editorial" id="heroCta2">VOIR LA BOUTIQUE →</a>
+            </div>
           </div>
+        </div>
+
+        <div class="hero-visual-stage" aria-hidden="false">
+          <img src="../assets/hero-trio.png" alt="Floral El Afghani — Trio de Parfums 30ml" />
+        </div>
+
+        <div class="hero-meta-footer">
           <div class="hero-metrics">
             <div><strong>30 ml</strong><span id="m1">Extraits 100 MAD</span></div>
             <div><strong>24h/7j</strong><span id="m2">Livraison Maroc</span></div>
             <div><strong>49 MAD</strong><span id="m3">Diffuseurs</span></div>
           </div>
-        </div>
-
-        <div class="hero-visual-stage">
-          <img src="../assets/hero-trio.jpg" alt="Floral El Afghani — Trio de Parfums 30ml" />
+          <div class="hero-origin">CASABLANCA · MAROC — EXTRAITS DE PARFUM</div>
         </div>
       </div>
     </section>
@@ -120,7 +137,7 @@
     </section>
 
     <!-- 2x2 Territories -->
-    <section class="sec-dark" style="padding-top:0;">
+    <section class="sec-dark" id="quatre-territoires" style="padding-top:0;">
       <div class="wrap">
         <div class="sec-head-row">
           <div>
@@ -164,7 +181,7 @@
     </section>
 
     <!-- Crisp White Section: 3 Ways to Experience -->
-    <section class="sec-light">
+    <section class="sec-light" id="art-du-parfum">
       <div class="wrap">
         <div style="text-align:center; max-width:620px; margin:0 auto 42px;">
           <h2 class="heading-lg" id="fmtTitle">L'art du parfum, <span class="text-gold">en trois façons.</span></h2>
@@ -308,166 +325,165 @@
       const packSelection = [];
       const perfumes30ml = window.FEA_PRODUCTS.filter((p) => p.category === "homme" || p.category === "femme");
 
-    function renderPackUI() {
-      const lang = window.FEA.lang;
-      document.getElementById("trayTitle").textContent = `${lang === "fr" ? "Sélection" : "Selection"} (${packSelection.length} / 3)`;
+      function renderPackUI() {
+        const lang = window.FEA.lang;
+        document.getElementById("trayTitle").textContent = `${lang === "fr" ? "Sélection" : "Selection"} (${packSelection.length} / 3)`;
 
-      document.getElementById("packPickerGrid").innerHTML = perfumes30ml.map((p) => `
-        <button type="button" class="pack-pick-btn" data-pack-pick="${p.id}">
-          <img src="${p.image}" alt="${p.name}" />
-          <div>
-            <strong>${p.name}</strong>
-            <small>${p.chord[lang]}</small>
-          </div>
-        </button>
-      `).join("");
-
-      document.getElementById("traySlots").innerHTML = [0, 1, 2].map((i) => {
-        const pid = packSelection[i];
-        const prod = pid ? perfumes30ml.find((x) => x.id === pid) : null;
-        return prod
-          ? `<div class="tray-slot filled">
-               <div><small style="color:var(--gold); font-weight:700;">0${i + 1}</small> <strong>${prod.name}</strong></div>
-               <button type="button" data-pack-remove="${i}" style="background:none; border:none; color:var(--ink-muted-dark); cursor:pointer;">✕</button>
-             </div>`
-          : `<div class="tray-slot"><small style="color:var(--gold);">0${i + 1}</small><span style="color:var(--ink-muted-dark); font-size:0.8rem;">${lang === "fr" ? "Choisir un parfum" : "Select a scent"}</span></div>`;
-      }).join("");
-
-      const btn = document.getElementById("addPackBtn");
-      btn.disabled = packSelection.length < 3;
-      btn.style.opacity = packSelection.length < 3 ? "0.45" : "1";
-      btn.textContent = packSelection.length === 3
-        ? (lang === "fr" ? "Ajouter le Coffret · 250,00 MAD" : "Add Coffret · 250.00 MAD")
-        : (lang === "fr" ? `Sélectionnez ${3 - packSelection.length} parfum(s)` : `Select ${3 - packSelection.length} more`);
-    }
-
-    document.getElementById("packPickerGrid").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-pack-pick]");
-      if (!btn || packSelection.length >= 3) return;
-      packSelection.push(btn.dataset.packPick);
-      renderPackUI();
-    });
-
-    document.getElementById("traySlots").addEventListener("click", (e) => {
-      const rem = e.target.closest("[data-pack-remove]");
-      if (!rem) return;
-      packSelection.splice(Number(rem.dataset.packRemove), 1);
-      renderPackUI();
-    });
-
-    document.getElementById("addPackBtn").addEventListener("click", () => {
-      if (packSelection.length < 3) return;
-      const names = packSelection.map((id) => perfumes30ml.find((p) => p.id === id)?.name).join(" · ");
-      window.FEA.addCustomPack(
-        window.FEA.lang === "fr" ? "Coffret Sur-Mesure (3×30ml)" : "Custom Coffret (3×30ml)",
-        names,
-        250,
-        "../assets/hero-perfume.jpg"
-      );
-      packSelection.length = 0;
-      renderPackUI();
-    });
-
-    const quizState = { step: 0, target: null, vibe: null };
-    const QUIZ_STEPS = [
-      {
-        q: { fr: "Trouvez votre parfum en 60 secondes.", en: "Find your fragrance in 60 seconds." },
-        opts: [
-          { val: "homme", tag: "01", title: { fr: "Parfum Homme", en: "Men's Scent" }, sub: { fr: "Sillage 30 ml", en: "30 ml trail" } },
-          { val: "femme", tag: "02", title: { fr: "Parfum Femme", en: "Women's Scent" }, sub: { fr: "Élégance 30 ml", en: "30 ml elegance" } },
-          { val: "diffuseur", tag: "03", title: { fr: "Espace & Voiture", en: "Space & Car" }, sub: { fr: "Diffuseur d'ambiance", en: "Ambient diffuser" } }
-        ]
-      },
-      {
-        q: { fr: "Quelle émotion olfactive préférez-vous ?", en: "Which olfactory mood do you prefer?" },
-        opts: [
-          { val: "intense", tag: "A", title: { fr: "Boisé & Intense", en: "Woody & Intense" }, sub: { fr: "Oud, iris, ambre, safran", en: "Oud, iris, amber, saffron" } },
-          { val: "floral", tag: "B", title: { fr: "Floral & Lumineux", en: "Floral & Luminous" }, sub: { fr: "Rose, jasmin, miel, vanille", en: "Rose, jasmine, honey, vanilla" } },
-          { val: "fresh", tag: "C", title: { fr: "Frais & Fruité", en: "Fresh & Fruity" }, sub: { fr: "Agrumes, mangue, ananas, pêche", en: "Citrus, mango, pineapple, peach" } }
-        ]
-      }
-    ];
-
-    function getQuizRecommendation() {
-      if (quizState.target === "diffuseur") {
-        if (quizState.vibe === "intense") return "diffuseur-bureau-vanille";
-        if (quizState.vibe === "floral") return "diffuseur-maison-mangue";
-        return "diffuseur-voiture-ananas";
-      }
-      if (quizState.target === "homme") {
-        if (quizState.vibe === "intense") return "tom-ford-30ml";
-        if (quizState.vibe === "fresh") return "lacoste-blanc-30ml";
-        return "armani-you-30ml";
-      }
-      if (quizState.vibe === "intense") return "scandal-femme-30ml";
-      if (quizState.vibe === "fresh") return "jadore-30ml";
-      return "coco-mademoiselle-30ml";
-    }
-
-    function renderQuiz() {
-      const lang = window.FEA.lang;
-      const stage = document.getElementById("quizStage");
-      const bar = document.getElementById("quizBar");
-      const lbl = document.getElementById("quizStepLbl");
-
-      if (quizState.step < 2) {
-        const s = QUIZ_STEPS[quizState.step];
-        lbl.textContent = `${lang === "fr" ? "ÉTAPE" : "STEP"} 0${quizState.step + 1} / 03`;
-        bar.style.width = quizState.step === 0 ? "33%" : "66%";
-        stage.innerHTML = `
-          <h2 class="heading-lg">${s.q[lang]}</h2>
-          <div class="quiz-options">
-            ${s.opts.map((o) => `
-              <button type="button" class="quiz-opt" data-quiz-val="${o.val}">
-                <small>${o.tag}</small>
-                <strong>${o.title[lang]}</strong>
-                <span>${o.sub[lang]}</span>
-              </button>
-            `).join("")}
-          </div>
-        `;
-      } else {
-        lbl.textContent = lang === "fr" ? "RÉSULTAT · 03 / 03" : "RESULT · 03 / 03";
-        bar.style.width = "100%";
-        const recSlug = getQuizRecommendation();
-        const rec = window.FEA_PRODUCTS.find((p) => p.id === recSlug || p.slug === recSlug) || window.FEA_PRODUCTS[0];
-        stage.innerHTML = `
-          <div class="quiz-result-grid">
-            <img src="${rec.image}" alt="${rec.name}" style="width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:12px;" />
+        document.getElementById("packPickerGrid").innerHTML = perfumes30ml.map((p) => `
+          <button type="button" class="pack-pick-btn" data-pack-pick="${p.id}">
+            <img src="${p.image}" alt="${p.name}" />
             <div>
-              <div class="eyebrow">${lang === "fr" ? "Votre Signature Recommandée" : "Your Recommended Signature"}</div>
-              <h2 class="heading-lg" style="margin:8px 0;">${rec.name}</h2>
-              <p style="color:var(--gold); font-weight:700; margin:0 0 10px;">${rec.chord[lang]} · ${window.FEA.formatMAD(rec.price)}</p>
-              <p style="color:var(--ink-muted-dark); margin:0 0 20px;">${rec.description[lang]}</p>
-              <div style="display:flex; gap:12px; flex-wrap:wrap;">
-                <button type="button" class="btn-gold-pill" data-quick-add="${rec.id}">${lang === "fr" ? "Ajouter au Panier" : "Add to Bag"}</button>
-                <a href="product.html?id=${rec.id}" class="btn-ghost-pill">${lang === "fr" ? "Voir la Fiche" : "View Details"}</a>
-                <button type="button" class="btn-ghost-pill" id="quizResetBtn">${lang === "fr" ? "Recommencer" : "Retake"}</button>
+              <strong>${p.name}</strong>
+              <small>${p.chord[lang]}</small>
+            </div>
+          </button>
+        `).join("");
+
+        document.getElementById("traySlots").innerHTML = [0, 1, 2].map((i) => {
+          const pid = packSelection[i];
+          const prod = pid ? perfumes30ml.find((x) => x.id === pid) : null;
+          return prod
+            ? `<div class="tray-slot filled">
+                 <div><small style="color:var(--gold); font-weight:700;">0${i + 1}</small> <strong>${prod.name}</strong></div>
+                 <button type="button" data-pack-remove="${i}" style="background:none; border:none; color:var(--ink-muted-dark); cursor:pointer;">✕</button>
+               </div>`
+            : `<div class="tray-slot"><small style="color:var(--gold);">0${i + 1}</small><span style="color:var(--ink-muted-dark); font-size:0.8rem;">${lang === "fr" ? "Choisir un parfum" : "Select a scent"}</span></div>`;
+        }).join("");
+
+        const btn = document.getElementById("addPackBtn");
+        btn.disabled = packSelection.length < 3;
+        btn.style.opacity = packSelection.length < 3 ? "0.45" : "1";
+        btn.textContent = packSelection.length === 3
+          ? (lang === "fr" ? "Ajouter le Coffret · 250,00 MAD" : "Add Coffret · 250.00 MAD")
+          : (lang === "fr" ? `Sélectionnez ${3 - packSelection.length} parfum(s)` : `Select ${3 - packSelection.length} more`);
+      }
+
+      document.getElementById("packPickerGrid").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-pack-pick]");
+        if (!btn || packSelection.length >= 3) return;
+        packSelection.push(btn.dataset.packPick);
+        renderPackUI();
+      });
+
+      document.getElementById("traySlots").addEventListener("click", (e) => {
+        const rem = e.target.closest("[data-pack-remove]");
+        if (!rem) return;
+        packSelection.splice(Number(rem.dataset.packRemove), 1);
+        renderPackUI();
+      });
+
+      document.getElementById("addPackBtn").addEventListener("click", () => {
+        if (packSelection.length < 3) return;
+        const names = packSelection.map((id) => perfumes30ml.find((p) => p.id === id)?.name).join(" · ");
+        window.FEA.addCustomPack(
+          window.FEA.lang === "fr" ? "Coffret Sur-Mesure (3×30ml)" : "Custom Coffret (3×30ml)",
+          names,
+          250,
+          "../assets/hero-perfume.jpg"
+        );
+        packSelection.length = 0;
+        renderPackUI();
+      });
+
+      const quizState = { step: 0, target: null, vibe: null };
+      const QUIZ_STEPS = [
+        {
+          q: { fr: "Trouvez votre parfum en 60 secondes.", en: "Find your fragrance in 60 seconds." },
+          opts: [
+            { val: "homme", tag: "01", title: { fr: "Parfum Homme", en: "Men's Scent" }, sub: { fr: "Sillage 30 ml", en: "30 ml trail" } },
+            { val: "femme", tag: "02", title: { fr: "Parfum Femme", en: "Women's Scent" }, sub: { fr: "Élégance 30 ml", en: "30 ml elegance" } },
+            { val: "diffuseur", tag: "03", title: { fr: "Espace & Voiture", en: "Space & Car" }, sub: { fr: "Diffuseur d'ambiance", en: "Ambient diffuser" } }
+          ]
+        },
+        {
+          q: { fr: "Quelle émotion olfactive préférez-vous ?", en: "Which olfactory mood do you prefer?" },
+          opts: [
+            { val: "intense", tag: "A", title: { fr: "Boisé & Intense", en: "Woody & Intense" }, sub: { fr: "Oud, iris, ambre, safran", en: "Oud, iris, amber, saffron" } },
+            { val: "floral", tag: "B", title: { fr: "Floral & Lumineux", en: "Floral & Luminous" }, sub: { fr: "Rose, jasmin, miel, vanille", en: "Rose, jasmine, honey, vanilla" } },
+            { val: "fresh", tag: "C", title: { fr: "Frais & Fruité", en: "Fresh & Fruity" }, sub: { fr: "Agrumes, mangue, ananas, pêche", en: "Citrus, mango, pineapple, peach" } }
+          ]
+        }
+      ];
+
+      function getQuizRecommendation() {
+        if (quizState.target === "diffuseur") {
+          if (quizState.vibe === "intense") return "diffuseur-bureau-vanille";
+          if (quizState.vibe === "floral") return "diffuseur-maison-mangue";
+          return "diffuseur-voiture-ananas";
+        }
+        if (quizState.target === "homme") {
+          if (quizState.vibe === "intense") return "tom-ford-30ml";
+          if (quizState.vibe === "fresh") return "lacoste-blanc-30ml";
+          return "armani-you-30ml";
+        }
+        if (quizState.vibe === "intense") return "scandal-femme-30ml";
+        if (quizState.vibe === "fresh") return "jadore-30ml";
+        return "coco-mademoiselle-30ml";
+      }
+
+      function renderQuiz() {
+        const lang = window.FEA.lang;
+        const stage = document.getElementById("quizStage");
+        const bar = document.getElementById("quizBar");
+        const lbl = document.getElementById("quizStepLbl");
+
+        if (quizState.step < 2) {
+          const s = QUIZ_STEPS[quizState.step];
+          lbl.textContent = `${lang === "fr" ? "ÉTAPE" : "STEP"} 0${quizState.step + 1} / 03`;
+          bar.style.width = quizState.step === 0 ? "33%" : "66%";
+          stage.innerHTML = `
+            <h2 class="heading-lg">${s.q[lang]}</h2>
+            <div class="quiz-options">
+              ${s.opts.map((o) => `
+                <button type="button" class="quiz-opt" data-quiz-val="${o.val}">
+                  <small>${o.tag}</small>
+                  <strong>${o.title[lang]}</strong>
+                  <span>${o.sub[lang]}</span>
+                </button>
+              `).join("")}
+            </div>
+          `;
+        } else {
+          lbl.textContent = lang === "fr" ? "RÉSULTAT · 03 / 03" : "RESULT · 03 / 03";
+          bar.style.width = "100%";
+          const rec = window.FEA_PRODUCTS.find((p) => p.id === getQuizRecommendation()) || window.FEA_PRODUCTS[0];
+          stage.innerHTML = `
+            <div class="quiz-result-grid">
+              <img src="${rec.image}" alt="${rec.name}" style="width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:12px;" />
+              <div>
+                <div class="eyebrow">${lang === "fr" ? "Votre Signature Recommandée" : "Your Recommended Signature"}</div>
+                <h2 class="heading-lg" style="margin:8px 0;">${rec.name}</h2>
+                <p style="color:var(--gold); font-weight:700; margin:0 0 10px;">${rec.chord[lang]} · ${window.FEA.formatMAD(rec.price)}</p>
+                <p style="color:var(--ink-muted-dark); margin:0 0 20px;">${rec.description[lang]}</p>
+                <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                  <button type="button" class="btn-gold-pill" data-quick-add="${rec.id}">${lang === "fr" ? "Ajouter au Panier" : "Add to Bag"}</button>
+                  <a href="product.html?id=${rec.id}" class="btn-ghost-pill">${lang === "fr" ? "Voir la Fiche" : "View Details"}</a>
+                  <button type="button" class="btn-ghost-pill" id="quizResetBtn">${lang === "fr" ? "Recommencer" : "Retake"}</button>
+                </div>
               </div>
             </div>
-          </div>
-        `;
-        document.getElementById("quizResetBtn").addEventListener("click", () => {
-          quizState.step = 0;
-          renderQuiz();
-        });
+          `;
+          document.getElementById("quizResetBtn").addEventListener("click", () => {
+            quizState.step = 0;
+            renderQuiz();
+          });
+        }
       }
-    }
 
-    document.getElementById("quizStage").addEventListener("click", (e) => {
-      const opt = e.target.closest("[data-quiz-val]");
-      if (!opt) return;
-      if (quizState.step === 0) quizState.target = opt.dataset.quizVal;
-      if (quizState.step === 1) quizState.vibe = opt.dataset.quizVal;
-      quizState.step += 1;
-      renderQuiz();
-    });
+      document.getElementById("quizStage").addEventListener("click", (e) => {
+        const opt = e.target.closest("[data-quiz-val]");
+        if (!opt) return;
+        if (quizState.step === 0) quizState.target = opt.dataset.quizVal;
+        if (quizState.step === 1) quizState.vibe = opt.dataset.quizVal;
+        quizState.step += 1;
+        renderQuiz();
+      });
 
-    document.getElementById("clubForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      e.target.reset();
-      window.FEA.showToast(window.FEA.lang === "fr" ? "Bienvenue dans le Club !" : "Welcome to the Club!");
-    });
+      document.getElementById("clubForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        e.target.reset();
+        window.FEA.showToast(window.FEA.lang === "fr" ? "Bienvenue dans le Club !" : "Welcome to the Club!");
+      });
 
       renderHomeQuartet();
       renderReviews();
@@ -481,6 +497,68 @@
     });
   </script>
   <script type="module" src="../js/api/bridge.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script>
+    (function initLuxuryMotion() {
+      if (typeof gsap === "undefined" || typeof ScrollTrigger === "undefined") return;
+      gsap.registerPlugin(ScrollTrigger);
+
+      const heroTl = gsap.timeline({ defaults: { clearProps: "transform" } });
+      heroTl
+        .fromTo("#heroTitle", { y: 32, opacity: 0 }, { y: 0, opacity: 1, duration: 0.85, ease: "power3.out" }, 0)
+        .fromTo(".hero-visual-stage", { scale: 0.96, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.0, ease: "power2.out" }, 0.05)
+        .fromTo(".hero-lead, .hero-actions, .hero-meta-footer", { y: 18, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.1, duration: 0.75, ease: "power3.out" }, 0.22);
+
+      gsap.to(".hero-visual-stage img", {
+        y: -8,
+        duration: 3.5,
+        yoyo: true,
+        repeat: -1,
+        ease: "sine.inOut",
+        delay: 1.0
+      });
+
+      const revealSection = (trigger, targets, vars = {}) => {
+        const els = document.querySelectorAll(targets);
+        if (!els.length) return;
+        els.forEach((el) => {
+          el.classList.remove("reveal");
+          el.classList.add("is-visible");
+        });
+        gsap.fromTo(
+          els,
+          { y: 24, opacity: 0, scale: vars.scale ?? 1 },
+          {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.75,
+            ease: "power3.out",
+            stagger: vars.stagger ?? 0.08,
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger,
+              start: "top 86%",
+              once: true
+            }
+          }
+        );
+      };
+
+      FEA_WHEN_READY(function () {
+        setTimeout(() => {
+          revealSection("#coffret", "#coffret .pack-pick-btn", { stagger: 0.04 });
+          revealSection("#coffret", "#coffret .pack-tray-card", { stagger: 0 });
+          revealSection("#quatre-territoires", "#quatre-territoires .territory-card", { stagger: 0.08, scale: 0.97 });
+          revealSection("#art-du-parfum", "#art-du-parfum .format-card", { stagger: 0.1 });
+          revealSection("#homeQuartetGrid", "#homeQuartetGrid .boutique-card", { stagger: 0.08 });
+          revealSection("#reviewsGrid", "#reviewsGrid .review-card", { stagger: 0.08 });
+          ScrollTrigger.refresh();
+        }, 120);
+      });
+    })();
+  </script>
 </body>
 
 </html>

@@ -18,6 +18,7 @@ function isExternalOrIgnored(ref) {
   return (
     !ref ||
     ref.startsWith("#") ||
+    ref.startsWith("%23") ||
     ref.startsWith("http://") ||
     ref.startsWith("https://") ||
     ref.startsWith("data:") ||

@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    FLORAL EL AFGHANI — Shared Multi-Page Chrome, Cart Drawer & i18n Engine
    ========================================================================== */
 
@@ -35,14 +35,6 @@
     const host = document.getElementById("site-header-mount");
     if (!host) return;
     host.innerHTML = `
-      <div class="top-strip">
-        <div class="wrap top-strip-inner" style="justify-content:flex-end;">
-          <div class="lang-switch" role="group" aria-label="Language">
-            <button type="button" class="lang-btn ${state.lang === "fr" ? "active" : ""}" data-lang="fr">FR</button>
-            <button type="button" class="lang-btn ${state.lang === "en" ? "active" : ""}" data-lang="en">EN</button>
-          </div>
-        </div>
-      </div>
       <header class="site-header" id="siteHeader">
         <div class="wrap header-inner">
           <a href="index.html" class="brand-left" aria-label="Floral El Afghani">
@@ -59,8 +51,18 @@
 
           <div class="nav-right">
             <button type="button" class="mobile-toggle" id="mobileMenuBtn">Menu</button>
-            <button type="button" class="bag-trigger" id="openBagBtn">
-              <span data-i18n="bag_label">${t("bag_label")}</span>
+            <a href="auth.html" class="auth-trigger" aria-label="Compte / Connexion" title="Compte / Connexion">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+            </a>
+            <button type="button" class="bag-trigger" id="openBagBtn" aria-label="Panier">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="9" cy="21" r="1"></circle>
+                <circle cx="20" cy="21" r="1"></circle>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+              </svg>
               <span class="bag-count" id="bagCount">0</span>
             </button>
           </div>
@@ -602,13 +604,159 @@
     if (e.key === "Escape") closeOverlays();
   });
 
-  // Shrink navbar to ~60% on scroll
+  // Shrink navbar to floating gold capsule after 60% viewport scroll
   function handleScroll() {
     const header = document.getElementById("siteHeader");
-    if (header) header.classList.toggle("scrolled", window.scrollY > 40);
+    if (header) header.classList.toggle("scrolled", window.scrollY >= window.innerHeight * 0.6);
   }
   window.addEventListener("scroll", handleScroll, { passive: true });
   handleScroll();
+
+  // Golden Soul in the Shadows Atmosphere (Wisps + Cursor Halo + Rising Motes)
+  function initGoldenSoul() {
+    let stage = document.getElementById("golden-soul-stage");
+    if (!stage) {
+      stage = document.createElement("div");
+      stage.id = "golden-soul-stage";
+      stage.setAttribute("aria-hidden", "true");
+      stage.innerHTML = `
+        <div class="golden-wisp golden-wisp-1"></div>
+        <div class="golden-wisp golden-wisp-2"></div>
+        <div class="golden-wisp golden-wisp-3"></div>
+        <div class="golden-cursor-soul"></div>
+        <canvas id="golden-motes"></canvas>
+      `;
+      document.body.prepend(stage);
+    }
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) return;
+
+    if (typeof window.gsap !== "undefined") {
+      const wisps = [
+        { sel: ".golden-wisp-1", x: -65, y: 48, scale: 1.12, dur: 14 },
+        { sel: ".golden-wisp-2", x: 75, y: -54, scale: 1.15, dur: 18 },
+        { sel: ".golden-wisp-3", x: -45, y: -60, scale: 1.08, dur: 22 }
+      ];
+      wisps.forEach((w, idx) => {
+        const el = stage.querySelector(w.sel);
+        if (!el) return;
+        el.style.animation = "none";
+        window.gsap.fromTo(
+          el,
+          { opacity: 0.45 },
+          {
+            x: w.x,
+            y: w.y,
+            scale: w.scale,
+            opacity: 0.95,
+            duration: w.dur,
+            delay: idx * 0.8,
+            yoyo: true,
+            repeat: -1,
+            ease: "sine.inOut"
+          }
+        );
+      });
+
+      const cursorEl = stage.querySelector(".golden-cursor-soul");
+      if (cursorEl && window.matchMedia("(pointer: fine)").matches) {
+        const xTo = window.gsap.quickTo(cursorEl, "x", { duration: 1.4, ease: "power3.out" });
+        const yTo = window.gsap.quickTo(cursorEl, "y", { duration: 1.4, ease: "power3.out" });
+        let revealed = false;
+        window.addEventListener(
+          "pointermove",
+          (e) => {
+            if (!revealed) {
+              revealed = true;
+              window.gsap.to(cursorEl, { opacity: 1, duration: 0.6 });
+            }
+            xTo(e.clientX);
+            yTo(e.clientY);
+          },
+          { passive: true }
+        );
+      }
+    } else {
+      // Smooth vanilla fallback for pages without GSAP (cursor halo + CSS wisp drift)
+      const cursorEl = stage.querySelector(".golden-cursor-soul");
+      if (cursorEl && window.matchMedia("(pointer: fine)").matches) {
+        cursorEl.style.transition = "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease";
+        window.addEventListener(
+          "pointermove",
+          (e) => {
+            cursorEl.style.opacity = "1";
+            cursorEl.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+          },
+          { passive: true }
+        );
+      }
+    }
+
+    const canvas = document.getElementById("golden-motes");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let w = (canvas.width = window.innerWidth);
+    let h = (canvas.height = window.innerHeight);
+    window.addEventListener(
+      "resize",
+      () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      },
+      { passive: true }
+    );
+
+    const motes = Array.from({ length: 45 }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: 1 + Math.random() * 1.5,
+      vy: 0.18 + Math.random() * 0.32,
+      phase: Math.random() * Math.PI * 2,
+      freq: 0.008 + Math.random() * 0.012,
+      alpha: 0.12 + Math.random() * 0.26,
+      color: Math.random() > 0.5 ? "242, 210, 122" : "223, 186, 98"
+    }));
+
+    let rafId = null;
+    function tick() {
+      ctx.clearRect(0, 0, w, h);
+      for (const m of motes) {
+        m.y -= m.vy;
+        m.phase += m.freq;
+        const drawX = m.x + Math.sin(m.phase) * 14;
+        if (m.y < -8) {
+          m.y = h + 8;
+          m.x = Math.random() * w;
+        }
+        ctx.beginPath();
+        ctx.arc(drawX, m.y, m.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${m.color}, ${m.alpha})`;
+        ctx.fill();
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function onVisChange() {
+      if (document.hidden) {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = null;
+      } else if (!rafId) {
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    document.addEventListener("visibilitychange", onVisChange);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  if (document.readyState === "complete") {
+    initGoldenSoul();
+  } else {
+    window.addEventListener("load", initGoldenSoul);
+  }
 
   window.FEA = {
     get lang() {
